@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"C:/Users/kavindu/AppData/Local/Programs/Python/Python310/python.exe\" -c \"import tensorflow; print\\(''tf ok''\\)\")"
+    ]
+  }
+}
