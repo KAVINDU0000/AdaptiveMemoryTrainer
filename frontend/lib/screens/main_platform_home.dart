@@ -460,7 +460,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
                       ),
                       const SizedBox(width: 8),
                       const Text(
-                        'ADAPTIVE LEARNING',
+                        'NEUROSPARK',
                         style: TextStyle(
                           color: Color(0xFFD1C4E9),
                           fontSize: 11,

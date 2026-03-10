@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:frontend/motor_coordination/core/constants/api_constants.dart';
@@ -34,6 +35,9 @@ class PredictionRepository {
           'image',
           imageBytes,
           filename: 'drawing.png',
+          // Must set content-type explicitly — fromBytes defaults to
+          // application/octet-stream which the backend rejects.
+          contentType: MediaType('image', 'png'),
         ),
       );
 

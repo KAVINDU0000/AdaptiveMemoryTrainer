@@ -1,24 +1,18 @@
 // lib/main.dart
 import 'package:flutter/material.dart';
-import 'screens/login_screen.dart';
-import 'screens/main_platform_home.dart';
-import 'services/auth_service.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
-  runApp(const AdaptiveMemoryTrainerApp());
+  runApp(const NeuroSparkApp());
 }
 
-class AdaptiveMemoryTrainerApp extends StatelessWidget {
-  const AdaptiveMemoryTrainerApp({super.key});
-
-  Future<bool> _isLoggedIn() async {
-    return await AuthService.isLoggedIn();
-  }
+class NeuroSparkApp extends StatelessWidget {
+  const NeuroSparkApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Adaptive Memory Trainer',
+      title: 'NeuroSpark',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.light,
@@ -27,13 +21,7 @@ class AdaptiveMemoryTrainerApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFF7F7F7),
         appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: Colors.black87),
       ),
-      home: FutureBuilder<bool>(
-        future: _isLoggedIn(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) return const Scaffold(body: Center(child: CircularProgressIndicator()));
-          return snapshot.data == true ? const MainPlatformHome() : const LoginScreen();
-        },
-      ),
+      home: const SplashScreen(),
     );
   }
 }
