@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 class ApiService {
   // Android emulator routes to host machine via 10.0.2.2.
   // For a physical device, change to your LAN IP, e.g. 192.168.1.x:3000.
-  static const String _baseUrl = 'http://10.15.137.46:3000/api';
+  static const String _baseUrl = 'http://10.15.137.248:3000/api';
 
   static const Duration _timeout = Duration(seconds: 8);
 
