@@ -1,13 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'home_screen.dart'; // Adaptive Memory Trainer
-import '../dyslexia_app/screens/colour coordination_home_screen.dart' as dyslexia_home;
-import '../colour_identification_app/main.dart' as colour_id;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../motor_coordination/app.dart' as motor_coordination;
 import '../services/auth_service.dart';
+import '../services/assessment_service.dart';
 import 'comprehensive_dashboard_screen.dart';
 import 'profile_screen.dart';
+import 'games_tab_screen.dart';
+import 'assessment_game1_screen.dart';
 
 // ─── Design tokens ───────────────────────────────────────────────────────────
 const _kPrimary   = Color(0xFF5C35D4);
@@ -31,6 +29,8 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
   late DateTime _currentTime;
   Map<String, dynamic>? user;
   bool _isLoadingUser = true;
+  bool _assessmentDone = false;
+  String? _disability;
   late AnimationController _fadeController;
   late Animation<double> _fadeAnim;
 
@@ -38,6 +38,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
   void initState() {
     super.initState();
     _loadUser();
+    _loadAssessment();
     _currentTime = DateTime.now();
     _timer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() => _currentTime = DateTime.now());
@@ -56,6 +57,17 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
       setState(() {
         user = u;
         _isLoadingUser = false;
+      });
+    }
+  }
+
+  Future<void> _loadAssessment() async {
+    final done = await AssessmentService.isCompleted();
+    final dis = await AssessmentService.getDisability();
+    if (mounted) {
+      setState(() {
+        _assessmentDone = done;
+        _disability = dis;
       });
     }
   }
@@ -99,9 +111,16 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
   }
 
   Widget _buildBody() {
+    if (_currentIndex == 1) {
+      return GamesTabScreen(
+        key: ValueKey(_disability),
+        disability: _disability,
+      );
+    }
     if (_currentIndex == 2) return const ComprehensiveDashboardScreen();
     if (_currentIndex == 3) return const ProfileScreen();
 
+    // ── Home tab ──────────────────────────────────────────────────────────────
     return Column(
       children: [
         _buildHeader(),
@@ -114,15 +133,287 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
                 const SizedBox(height: 20),
                 _buildStatsRow(),
                 const SizedBox(height: 28),
-                _sectionTitle('Learning Modules'),
-                const SizedBox(height: 14),
-                _buildModulesList(),
+                _buildAssessmentSection(),
                 const SizedBox(height: 28),
                 _sectionTitle("Today's Progress"),
                 const SizedBox(height: 14),
                 _buildDailySummary(),
               ],
             ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ─── Assessment section (shown on Home tab) ────────────────────────────────
+
+  Widget _buildAssessmentSection() {
+    if (_assessmentDone && _disability != null) {
+      return _buildAssessmentResult();
+    }
+    return _buildAssessmentBanner();
+  }
+
+  Widget _buildAssessmentBanner() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionTitle('Discover Your Learning Profile'),
+        const SizedBox(height: 6),
+        const Text(
+          'Complete 2 quick assessment games so we can personalise your training.',
+          style: TextStyle(fontSize: 13, color: _kTextMid, height: 1.4),
+        ),
+        const SizedBox(height: 16),
+        // Game cards row
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _assessmentGameCard(
+                number: '1',
+                title: 'Colour &\nMemory',
+                subtitle: '6 quick questions',
+                icon: Icons.palette_rounded,
+                colors: const [Color(0xFF5C35D4), Color(0xFF7C5CE6)],
+              )),
+              const SizedBox(width: 12),
+              Expanded(child: _assessmentGameCard(
+                number: '2',
+                title: 'Reading &\nMotor',
+                subtitle: '6 quick questions',
+                icon: Icons.menu_book_rounded,
+                colors: const [Color(0xFF00695C), Color(0xFF26A69A)],
+              )),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 52,
+          child: ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _kPrimary,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+            ),
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const AssessmentGame1Screen()),
+              );
+              _loadAssessment();
+            },
+            icon: const Icon(Icons.play_arrow_rounded,
+                color: Colors.white, size: 20),
+            label: const Text(
+              'Start Assessment',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _assessmentGameCard({
+    required String number,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required List<Color> colors,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: colors,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: colors.first.withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.22),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              'Game $number',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 9,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Icon(icon, color: Colors.white, size: 26),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              height: 1.25,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            subtitle,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.8),
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAssessmentResult() {
+    final label = AssessmentService.disabilityLabel(_disability!);
+    final desc = AssessmentService.disabilityDescription(_disability!);
+
+    final badgeColors = <String, List<Color>>{
+      'memory':  [const Color(0xFFD63384), const Color(0xFFEC407A)],
+      'reading': [const Color(0xFF00897B), const Color(0xFF26A69A)],
+      'motor':   [const Color(0xFFE65100), const Color(0xFFFB8C00)],
+      'colour':  [const Color(0xFF5E35B1), const Color(0xFF7E57C2)],
+    };
+    final colors =
+        badgeColors[_disability] ?? [_kPrimary, const Color(0xFF7C5CE6)];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionTitle('Your Learning Profile'),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: colors,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                color: colors.first.withValues(alpha: 0.3),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.insights_rounded,
+                        color: Colors.white, size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Focus Area: $label',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () async {
+                      await AssessmentService.reset();
+                      _loadAssessment();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Redo',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                desc,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.88),
+                  fontSize: 13,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 14),
+              GestureDetector(
+                onTap: () => setState(() => _currentIndex = 1),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Go to personalised Games',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Icon(Icons.arrow_forward_rounded,
+                          color: Colors.white, size: 14),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -279,76 +570,6 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
         letterSpacing: 0.2,
       ),
     );
-  }
-
-  // ─── Modules list (vertical, no overflow) ────────────────────────────────
-
-  Widget _buildModulesList() {
-    final modules = [
-      _ModuleData(
-        title: 'Short-Term Memory',
-        description: 'Train with adaptive memory challenges.',
-        icon: Icons.psychology_rounded,
-        gradient: const [Color(0xFFD63384), Color(0xFFEC407A)],
-        tag: 'Memory',
-        onTap: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const HomeScreen())),
-      ),
-      _ModuleData(
-        title: 'Reading Trainer',
-        description: 'Improve reading speed and vocabulary.',
-        icon: Icons.menu_book_rounded,
-        gradient: const [Color(0xFF00897B), Color(0xFF26A69A)],
-        tag: 'Literacy',
-        onTap: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const dyslexia_home.HomeScreen())),
-      ),
-      _ModuleData(
-        title: 'Motor & Literacy',
-        description: 'Improve writing and movement skills.',
-        icon: Icons.edit_rounded,
-        gradient: const [Color(0xFFE65100), Color(0xFFFB8C00)],
-        tag: 'Motor',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const ProviderScope(child: motor_coordination.App()),
-          ),
-        ),
-      ),
-      _ModuleData(
-        title: 'Colour Coordination',
-        description: 'Sharpen colour recognition skills.',
-        icon: Icons.palette_rounded,
-        gradient: const [Color(0xFF5E35B1), Color(0xFF7E57C2)],
-        tag: 'Vision',
-        onTap: () => Navigator.push(context,
-            MaterialPageRoute(builder: (_) => const colour_id.HomePage())),
-      ),
-    ];
-
-    // 2-column grid using rows to avoid aspect ratio overflow
-    final rows = <Widget>[];
-    for (int i = 0; i < modules.length; i += 2) {
-      rows.add(
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: _ModuleCard(data: modules[i])),
-              const SizedBox(width: 12),
-              if (i + 1 < modules.length)
-                Expanded(child: _ModuleCard(data: modules[i + 1]))
-              else
-                const Expanded(child: SizedBox()),
-            ],
-          ),
-        ),
-      );
-      if (i + 2 < modules.length) rows.add(const SizedBox(height: 12));
-    }
-
-    return Column(children: rows);
   }
 
   // ─── Daily summary ────────────────────────────────────────────────────────
@@ -607,139 +828,6 @@ class _StatCard extends StatelessWidget {
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ModuleData {
-  const _ModuleData({
-    required this.title,
-    required this.description,
-    required this.icon,
-    required this.gradient,
-    required this.tag,
-    required this.onTap,
-  });
-
-  final String title, description, tag;
-  final IconData icon;
-  final List<Color> gradient;
-  final VoidCallback onTap;
-}
-
-class _ModuleCard extends StatelessWidget {
-  const _ModuleCard({required this.data});
-  final _ModuleData data;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: data.onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: data.gradient,
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [
-            BoxShadow(
-              color: data.gradient.first.withValues(alpha: 0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Tag chip
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: Text(
-                data.tag,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            // Icon
-            Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(data.icon, color: Colors.white, size: 24),
-            ),
-            const SizedBox(height: 12),
-            // Title
-            Text(
-              data.title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-                height: 1.25,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 4),
-            // Description
-            Text(
-              data.description,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.82),
-                fontSize: 10.5,
-                height: 1.35,
-              ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 14),
-            // Start button
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Start',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(width: 3),
-                      Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 12),
-                    ],
-                  ),
-                ),
-              ],
             ),
           ],
         ),
