@@ -13,6 +13,7 @@ import 'package:frontend/motor_coordination/features/gameplay/widgets/drawing_ca
 import 'package:frontend/motor_coordination/features/gameplay/widgets/game_buttons.dart';
 import 'package:frontend/motor_coordination/features/gameplay/widgets/result_dialog.dart';
 import 'package:frontend/motor_coordination/features/gameplay/widgets/word_display.dart';
+import 'package:frontend/motor_coordination/services/motor_progress_service.dart';
 
 class GameplayScreen extends ConsumerStatefulWidget {
   const GameplayScreen({super.key});
@@ -24,6 +25,11 @@ class GameplayScreen extends ConsumerStatefulWidget {
 class _GameplayScreenState extends ConsumerState<GameplayScreen> {
   final List<GlobalKey> _canvasKeys = List.generate(2, (_) => GlobalKey());
   bool _isSubmitting = false;
+
+  // ── Session tracking ─────────────────────────────────────────────────────
+  int _sessionAttempts = 0;
+  int _sessionCorrect  = 0;
+  bool _sessionSaved   = false;
 
   @override
   Widget build(BuildContext context) {
@@ -176,24 +182,43 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
     );
   }
 
-  /// Phase: Game completed
+  /// Phase: Game completed — save stats once then show summary screen
   Widget _buildCompleted() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_sessionSaved && _sessionAttempts > 0) {
+        _sessionSaved = true;
+        MotorProgressService.saveSession(
+          totalCorrect:  _sessionCorrect,
+          totalAttempts: _sessionAttempts,
+        );
+      }
+    });
+
+    final accuracy = _sessionAttempts > 0
+        ? (_sessionCorrect / _sessionAttempts * 100).toStringAsFixed(0)
+        : '0';
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('🐼', style: TextStyle(fontSize: 80.sp)),
+          Text(String.fromCharCodes([0x1F43C]), style: TextStyle(fontSize: 80.sp)),
           SizedBox(height: 24.h),
-          Text('⭐', style: TextStyle(fontSize: 60.sp)),
+          Text(String.fromCharCodes([0x2B50]), style: TextStyle(fontSize: 60.sp)),
           SizedBox(height: 24.h),
           Text(
-            '🎉 Amazing Job!',
+            'Amazing Job!',
             style: AppTextStyles.heading,
           ),
           SizedBox(height: 12.h),
           Text(
             'You completed all the words!',
             style: AppTextStyles.subHeading,
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            'Accuracy: $accuracy%  ($_sessionCorrect / $_sessionAttempts letters)',
+            style: AppTextStyles.subHeading.copyWith(fontSize: 14.sp),
           ),
           SizedBox(height: 48.h),
           Padding(
@@ -202,6 +227,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
               label: 'Play Again',
               width: double.infinity,
               onPressed: () {
+                _sessionAttempts = 0;
+                _sessionCorrect  = 0;
+                _sessionSaved    = false;
                 ref.read(gameStateNotifierProvider.notifier).resetGame();
               },
             ),
@@ -214,6 +242,9 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
               width: double.infinity,
               color: AppColors.backgroundMint,
               onPressed: () {
+                _sessionAttempts = 0;
+                _sessionCorrect  = 0;
+                _sessionSaved    = false;
                 ref.read(gameStateNotifierProvider.notifier).resetGame();
                 context.go('/');
               },
@@ -273,6 +304,10 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
           );
         }),
       );
+
+      // ── Track letter stats for this submission ──────────────────────────
+      _sessionAttempts += results.length;
+      _sessionCorrect  += results.where((r) => r.isCorrect).length;
 
       ref.read(gameStateNotifierProvider.notifier).processResults(results);
       _clearActiveCanvases(canvasIds.length);

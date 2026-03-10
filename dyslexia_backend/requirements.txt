@@ -22,4 +22,4 @@ Levenshtein==0.23.0
 textdistance==4.6.1
 
 # Optional: For better speech recognition
-google-cloud-speech==2.23.0  # Comment out if not using Google Cloud
+# google-cloud-speech==2.23.0  # Comment out if not using Google Cloud

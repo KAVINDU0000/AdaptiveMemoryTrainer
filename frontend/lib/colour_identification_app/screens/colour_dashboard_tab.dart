@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import '../services/api_service.dart';
-import '../../services/auth_service.dart';
+import '../services/progress_service.dart';
 
+/// Reads colour-game progress directly from the local [ProgressService] cache,
+/// which is backed by SharedPreferences.  No external API call is required.
 class ColourDashboardTab extends StatefulWidget {
   final bool isEmbed;
   const ColourDashboardTab({super.key, this.isEmbed = false});
@@ -12,38 +13,66 @@ class ColourDashboardTab extends StatefulWidget {
 
 class _ColourDashboardTabState extends State<ColourDashboardTab> {
   bool _isLoading = true;
-  Map<String, dynamic>? _progressData;
-  String? _userId;
 
   @override
   void initState() {
     super.initState();
-    _fetchData();
+    _loadData();
   }
 
-  Future<void> _fetchData() async {
-    final user = await AuthService.getUsername();
-    if (user != null) {
-      _userId = user;
-      final data = await ApiService.fetchProgress(user);
-      if (mounted) {
-        setState(() {
-          _progressData = data;
-          _isLoading = false;
-        });
-      }
-    } else {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
+  Future<void> _loadData() async {
+    // Ensure the service is initialised (loads from SharedPreferences).
+    await ProgressService.init();
+    if (mounted) setState(() => _isLoading = false);
   }
+
+  // ── helpers ────────────────────────────────────────────────────────────
+
+  /// Total stars earned across all levels for [gameKey].
+  int _totalStars(String gameKey) {
+    int total = 0;
+    for (int i = 0; i < ProgressService.totalLevels; i++) {
+      total += ProgressService.getStars(gameKey, i);
+    }
+    return total;
+  }
+
+  /// Number of levels completed (>=1 star) for [gameKey].
+  int _levelsCompleted(String gameKey) {
+    int count = 0;
+    for (int i = 0; i < ProgressService.totalLevels; i++) {
+      if (ProgressService.getStars(gameKey, i) > 0) count++;
+    }
+    return count;
+  }
+
+  /// Overall star score (0-100) for a game, normalised for display.
+  double _gameScore(String gameKey) {
+    const maxStarsPerLevel = 3;
+    const maxTotal = maxStarsPerLevel * ProgressService.totalLevels;
+    return _totalStars(gameKey) / maxTotal;
+  }
+
+  /// Overall score across all four games, 0-100.
+  double _overallScore() {
+    const games = ['match', 'sequence', 'sorting', 'mixing'];
+    double sum = 0;
+    for (final g in games) sum += _gameScore(g);
+    return (sum / games.length) * 100;
+  }
+
+  // ── build ──────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: Colors.purpleAccent));
+      return const Center(
+          child: CircularProgressIndicator(color: Colors.purpleAccent));
     }
+
+    const games = ['match', 'sequence', 'sorting', 'mixing'];
+    final bool hasAnyData =
+        games.any((g) => _levelsCompleted(g) > 0);
 
     return Container(
       color: const Color(0xFFF9FAFB),
@@ -51,11 +80,14 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
         physics: const BouncingScrollPhysics(),
         slivers: [
           if (!widget.isEmbed)
-            SliverAppBar(
-              title: const Text('Colour Coordination Progress', style: TextStyle(color: Colors.black87)),
+            const SliverAppBar(
+              title: Text(
+                'Colour Coordination Progress',
+                style: TextStyle(color: Colors.black87),
+              ),
               backgroundColor: Colors.white,
               elevation: 0,
-              iconTheme: const IconThemeData(color: Colors.black87),
+              iconTheme: IconThemeData(color: Colors.black87),
             ),
           SliverToBoxAdapter(
             child: Padding(
@@ -65,18 +97,26 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
                 children: [
                   const Text(
                     'Colour Coordination Stats',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1F2937)),
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1F2937)),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                   const Text(
-                    'Your progress across different matching capabilities.',
+                    'Your progress across different colour matching skills.',
                     style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
                   ),
                   const SizedBox(height: 24),
-                  if (_progressData == null || _userId == null)
+                  if (!hasAnyData)
                     _buildEmptyState()
-                  else
-                    _buildStatsGrid(),
+                  else ...[
+                    _buildOverviewCard(),
+                    const SizedBox(height: 20),
+                    _buildGameGrid(),
+                    const SizedBox(height: 20),
+                    _buildLevelBreakdown(),
+                  ],
                 ],
               ),
             ),
@@ -93,20 +133,27 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 16, offset: const Offset(0, 4)),
+          BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 16,
+              offset: const Offset(0, 4)),
         ],
       ),
       child: Column(
         children: [
-          Icon(Icons.format_shapes_rounded, size: 64, color: Colors.purple.shade200),
+          Icon(Icons.palette_rounded,
+              size: 64, color: Colors.purple.shade200),
           const SizedBox(height: 16),
           const Text(
-            'No Data Found',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87),
+            'No Data Yet',
+            style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87),
           ),
           const SizedBox(height: 8),
           const Text(
-            'Complete some colour identification exercises to see your stats here.',
+            'Complete some colour games to see your progress here.',
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.black54),
           ),
@@ -115,125 +162,273 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
     );
   }
 
-  Widget _buildStatsGrid() {
-    final matchScore = _getHighestScore('match');
-    final sortingScore = _getHighestScore('sorting');
-    final sequenceScore = _getHighestScore('sequence');
-    final mixingScore = _getHighestScore('mixing');
+  Widget _buildOverviewCard() {
+    final overall = _overallScore();
+    int totalStars = 0;
+    int totalCompleted = 0;
+    for (final g in ['match', 'sequence', 'sorting', 'mixing']) {
+      totalStars     += _totalStars(g);
+      totalCompleted += _levelsCompleted(g);
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF5E35B1), Color(0xFFC084FC)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.purple.withOpacity(0.3),
+              blurRadius: 14,
+              offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Overall Performance',
+            style: TextStyle(
+                color: Colors.white70,
+                fontSize: 14,
+                fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _overviewMetric(
+                  Icons.star_rounded, '$totalStars', 'Stars'),
+              _overviewMetric(
+                  Icons.lock_open_rounded, '$totalCompleted', 'Levels Done'),
+              _overviewMetric(
+                  Icons.timeline_rounded,
+                  '${overall.toStringAsFixed(0)}%',
+                  'Score'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _overviewMetric(IconData icon, String value, String label) {
+    return Column(
+      children: [
+        Icon(icon, color: Colors.white, size: 26),
+        const SizedBox(height: 6),
+        Text(value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold)),
+        const SizedBox(height: 2),
+        Text(label,
+            style: const TextStyle(color: Colors.white70, fontSize: 11)),
+      ],
+    );
+  }
+
+  Widget _buildGameGrid() {
+    final gameInfo = [
+      ('match',    'Colour Match',   Icons.dashboard_customize_rounded, Colors.blue),
+      ('sequence', 'Same Colour',    Icons.search_rounded,              Colors.teal),
+      ('sorting',  'Colour Sorting', Icons.sort_rounded,                Colors.orange),
+      ('mixing',   'Colour Mixing',  Icons.color_lens_rounded,          Colors.purple),
+    ];
 
     return Column(
       children: [
         Row(
           children: [
-            Expanded(child: _buildStatCard('Matching', matchScore, Icons.dashboard_customize_rounded, Colors.blue)),
+            Expanded(child: _buildGameCard(gameInfo[0].$1, gameInfo[0].$2,
+                gameInfo[0].$3, gameInfo[0].$4 as MaterialColor)),
             const SizedBox(width: 16),
-            Expanded(child: _buildStatCard('Sorting', sortingScore, Icons.sort_rounded, Colors.orange)),
+            Expanded(child: _buildGameCard(gameInfo[1].$1, gameInfo[1].$2,
+                gameInfo[1].$3, gameInfo[1].$4 as MaterialColor)),
           ],
         ),
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: _buildStatCard('Sequencing', sequenceScore, Icons.linear_scale_rounded, Colors.green)),
+            Expanded(child: _buildGameCard(gameInfo[2].$1, gameInfo[2].$2,
+                gameInfo[2].$3, gameInfo[2].$4 as MaterialColor)),
             const SizedBox(width: 16),
-            Expanded(child: _buildStatCard('Mixing', mixingScore, Icons.color_lens_rounded, Colors.purple)),
+            Expanded(child: _buildGameCard(gameInfo[3].$1, gameInfo[3].$2,
+                gameInfo[3].$3, gameInfo[3].$4 as MaterialColor)),
           ],
         ),
-        const SizedBox(height: 24),
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF8B5CF6), Color(0xFFC084FC)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(color: Colors.purple.withOpacity(0.3), blurRadius: 12, offset: const Offset(0, 6)),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), shape: BoxShape.circle),
-                child: const Icon(Icons.star_rounded, color: Colors.white, size: 32),
-              ),
-              const SizedBox(width: 16),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Overall Performance', style: TextStyle(color: Colors.white70, fontSize: 14)),
-                    SizedBox(height: 4),
-                    Text('Keep it up!', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                  ],
-                ),
-              )
-            ],
-          ),
-        )
       ],
     );
   }
 
-  int _getHighestScore(String category) {
-    if (_progressData == null || !_progressData!.containsKey(category)) return 0;
-    final list = _progressData![category] as List<dynamic>;
-    if (list.isEmpty) return 0;
-    int maxScore = 0;
-    for (var score in list) {
-      if (score is int && score > maxScore) maxScore = score;
-    }
-    return maxScore;
-  }
+  Widget _buildGameCard(
+      String key, String title, IconData icon, MaterialColor color) {
+    final stars     = _totalStars(key);
+    final completed = _levelsCompleted(key);
+    final score     = _gameScore(key);
 
-  Widget _buildStatCard(String title, int maxScore, IconData icon, MaterialColor color) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 16, offset: const Offset(0, 4)),
+          BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 14,
+              offset: const Offset(0, 4)),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
               color: color.shade50,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: color.shade500, size: 28),
+            child: Icon(icon, color: color.shade600, size: 26),
           ),
-          const SizedBox(height: 16),
-          Text(title, style: const TextStyle(color: Colors.black54, fontSize: 14, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 12),
+          Text(title,
+              style: const TextStyle(
+                  color: Colors.black54,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(maxScore.toString(), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.black87)),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 6.0, left: 4.0),
-                child: Text('pts', style: TextStyle(color: Colors.black54, fontWeight: FontWeight.w500)),
-              )
+              Text(
+                '$stars',
+                style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                    color: color.shade700),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4.0, left: 3.0),
+                child: Text(
+                  '/ ${3 * ProgressService.totalLevels} \u2605',
+                  style: const TextStyle(
+                      color: Colors.black38, fontSize: 11),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
+          Text(
+            '$completed / ${ProgressService.totalLevels} levels',
+            style: const TextStyle(color: Colors.black38, fontSize: 11),
+          ),
+          const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
-              value: maxScore / 100.0, // Assuming 100 is max per level for simplistic UI
+              value: score,
               backgroundColor: color.shade50,
               valueColor: AlwaysStoppedAnimation<Color>(color.shade400),
               minHeight: 6,
             ),
-          )
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildLevelBreakdown() {
+    const games = [
+      ('match',    'Colour Match',   Color(0xFF1565C0)),
+      ('sequence', 'Same Colour',    Color(0xFF00695C)),
+      ('sorting',  'Colour Sorting', Color(0xFFE65100)),
+      ('mixing',   'Colour Mixing',  Color(0xFF6A1B9A)),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(
+              color: Colors.black12, blurRadius: 8, offset: Offset(0, 4)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Level-by-Level Progress',
+            style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF1F2937)),
+          ),
+          const SizedBox(height: 16),
+          ...games.map((g) => Padding(
+                padding: const EdgeInsets.only(bottom: 14.0),
+                child: _buildGameLevelRow(g.$1, g.$2, g.$3),
+              )),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGameLevelRow(String key, String title, Color color) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title,
+            style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: color)),
+        const SizedBox(height: 6),
+        Row(
+          children: List.generate(ProgressService.totalLevels, (i) {
+            final stars = ProgressService.getStars(key, i);
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(3, (s) => Icon(
+                        s < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                        color: s < stars ? Colors.amber : Colors.grey.shade300,
+                        size: 12,
+                      )),
+                    ),
+                    const SizedBox(height: 3),
+                    Container(
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: stars > 0 ? color.withOpacity(0.7) : Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'L${i + 1}',
+                      style: TextStyle(
+                          fontSize: 9,
+                          color: stars > 0 ? color : Colors.grey.shade400,
+                          fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 }

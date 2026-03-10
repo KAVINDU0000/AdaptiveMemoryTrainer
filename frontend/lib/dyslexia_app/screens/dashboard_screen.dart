@@ -21,8 +21,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Map<String, dynamic> _data = {};
 
   static const _gameKeys = ['fluency', 'pronunciation', 'vocabulary'];
-  static const _gameEmojis = ['📖', '🎤', '🧠'];
   static const _gameColors = [Color(0xFF3B82F6), Color(0xFF22C55E), Color(0xFFF97316)];
+  static const _gameIcons = [
+    Icons.menu_book_rounded,
+    Icons.mic_rounded,
+    Icons.psychology_rounded,
+  ];
 
   List<String> get _gameLabels => [
         AppTranslations.t('game_label_fluency'),
@@ -65,321 +69,276 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Future<void> _editName() async {
-    final controller = TextEditingController(text: _playerName);
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1B4B),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(AppTranslations.t('your_name'),
-            style: const TextStyle(color: Colors.white)),
-        content: TextField(
-          controller: controller,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
-            hintText: AppTranslations.t('enter_name'),
-            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF8B5CF6)),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(AppTranslations.t('cancel'),
-                style: const TextStyle(color: Colors.white60)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF8B5CF6)),
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: Text(AppTranslations.t('save')),
-          ),
-        ],
-      ),
-    );
-
-    if (result != null && result.isNotEmpty) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('player_name', result);
-      setState(() => _playerName = result);
-      _fetchDashboard(result);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF4F5F7),
+        appBar: widget.isEmbed
+            ? null
+            : AppBar(
+                title: const Text(
+                  'Reading Progress',
+                  style: TextStyle(
+                      color: Color(0xFF2D3142), fontWeight: FontWeight.bold),
+                ),
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                iconTheme: const IconThemeData(color: Color(0xFF2D3142)),
+              ),
+        body: const Center(
+            child: CircularProgressIndicator(color: Colors.indigoAccent)),
+      );
+    }
+
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF6366F1), Color(0xFF8B5CF6), Color(0xFFD97AB8), Color(0xFFEC9878)],
-            stops: [0.0, 0.35, 0.70, 1.0],
+      backgroundColor: const Color(0xFFF4F5F7),
+      appBar: widget.isEmbed
+          ? null
+          : AppBar(
+              title: const Text(
+                'Reading Progress',
+                style: TextStyle(
+                    color: Color(0xFF2D3142), fontWeight: FontWeight.bold),
+              ),
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              iconTheme: const IconThemeData(color: Color(0xFF2D3142)),
+            ),
+      body: RefreshIndicator(
+        onRefresh: () => _fetchDashboard(_playerName),
+        child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildGlobalOverview(),
+              const SizedBox(height: 24),
+              _buildSectionTitle(AppTranslations.t('game_progress')),
+              _buildGameCards(),
+              const SizedBox(height: 24),
+              _buildSectionTitle(AppTranslations.t('recent_activity')),
+              _buildRecentScores(),
+              const SizedBox(height: 24),
+              _buildLeaderboardButton(),
+              const SizedBox(height: 40),
+            ],
           ),
         ),
-        child: SafeArea(
-          child: _loading
-              ? const Center(child: CircularProgressIndicator(color: Colors.white))
-              : RefreshIndicator(
-                  onRefresh: () => _fetchDashboard(_playerName),
-                  child: CustomScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 16),
-                              _buildHeader(),
-                              const SizedBox(height: 20),
-                              _buildPlayerCard(),
-                              const SizedBox(height: 20),
-                              _buildOverallStats(),
-                              const SizedBox(height: 20),
-                              _buildSectionTitle(AppTranslations.t('game_progress')),
-                              const SizedBox(height: 12),
-                              ..._buildGameCards(),
-                              const SizedBox(height: 20),
-                              _buildSectionTitle(AppTranslations.t('recent_activity')),
-                              const SizedBox(height: 12),
-                              _buildRecentScores(),
-                              const SizedBox(height: 20),
-                              _buildLeaderboardButton(),
-                              const SizedBox(height: 28),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Row(
-      children: [
-        if (!widget.isEmbed) ...[
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-              ),
-              child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22),
-            ),
-          ),
-          const SizedBox(width: 14),
-        ],
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(AppTranslations.t('dashboard'),
-                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-            Text(AppTranslations.t('your_progress'),
-                style: const TextStyle(color: Colors.white70, fontSize: 12)),
-          ],
-        ),
-        const Spacer(),
-        const Text('📊', style: TextStyle(fontSize: 28)),
-      ],
-    );
-  }
-
-  Widget _buildPlayerCard() {
-    return GestureDetector(
-      onTap: _editName,
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.18),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.5),
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 2),
-              ),
-              child: Center(
-                child: Text(
-                  _playerName.isNotEmpty ? _playerName[0].toUpperCase() : 'P',
-                  style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(_playerName,
-                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                  Text(AppTranslations.t('tap_edit_name'),
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12)),
-                ],
-              ),
-            ),
-            Icon(Icons.edit_rounded, color: Colors.white.withValues(alpha: 0.6), size: 20),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOverallStats() {
-    final total = _data['total_levels_completed'] ?? 0;
-    final avg = (_data['overall_avg_score'] ?? 0.0) as double;
-
-    return Row(
-      children: [
-        Expanded(child: _statBox(AppTranslations.t('levels_done'), '$total / 30', '🎯', const Color(0xFF6366F1))),
-        const SizedBox(width: 12),
-        Expanded(child: _statBox(AppTranslations.t('avg_score'), '${avg.toStringAsFixed(1)}%', '⭐', const Color(0xFFF59E0B))),
-        const SizedBox(width: 12),
-        Expanded(child: _statBox(AppTranslations.t('games'), '3', '🎮', const Color(0xFF22C55E))),
-      ],
-    );
-  }
-
-  Widget _statBox(String label, String value, String emoji, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-      ),
-      child: Column(
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 22)),
-          const SizedBox(height: 6),
-          Text(value,
-              style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 3),
-          Text(label,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 11),
-              textAlign: TextAlign.center),
-        ],
       ),
     );
   }
 
   Widget _buildSectionTitle(String title) {
-    return Text(title,
-        style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12.0, left: 4.0),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          color: Color(0xFF2D3142),
+          letterSpacing: 0.5,
+        ),
+      ),
+    );
   }
 
-  List<Widget> _buildGameCards() {
-    final games = _data['games'] as Map<String, dynamic>? ?? {};
-    return List.generate(_gameKeys.length, (idx) {
-      final key = _gameKeys[idx];
-      final color = _gameColors[idx];
-      final label = _gameLabels[idx];
-      final emoji = _gameEmojis[idx];
-      final gameData = games[key] as Map<String, dynamic>? ?? {
-        'levels_completed': 0,
-        'avg_score': 0.0,
-        'best_score': 0.0,
-      };
-      final levels = gameData['levels_completed'] as int? ?? 0;
-      final avg = (gameData['avg_score'] as num?)?.toDouble() ?? 0.0;
-      final best = (gameData['best_score'] as num?)?.toDouble() ?? 0.0;
-      final progress = levels / 10.0;
+  Widget _buildGlobalOverview() {
+    final total = _data['total_levels_completed'] ?? 0;
+    final avg = (_data['overall_avg_score'] ?? 0.0) as double;
 
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Container(
-          padding: const EdgeInsets.all(18),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+              color: Colors.indigo.withValues(alpha: 0.3),
+              blurRadius: 15,
+              offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Reading Overview',
+            style: TextStyle(
+                color: Colors.white70,
+                fontSize: 16,
+                fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildOverviewMetric(
+                  Icons.emoji_events_rounded, '$total / 30', 'Levels Done'),
+              _buildOverviewMetric(
+                  Icons.star_rounded, '${avg.toStringAsFixed(1)}%', 'Avg Score'),
+              _buildOverviewMetric(
+                  Icons.sports_esports_rounded, '3', 'Games'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOverviewMetric(IconData icon, String value, String label) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(icon, color: Colors.white, size: 28),
+        const SizedBox(height: 8),
+        Text(value,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold)),
+        const SizedBox(height: 4),
+        Text(label,
+            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+      ],
+    );
+  }
+
+  Widget _buildGameCards() {
+    final games = _data['games'] as Map<String, dynamic>? ?? {};
+    return Column(
+      children: List.generate(_gameKeys.length, (idx) {
+        final key = _gameKeys[idx];
+        final color = _gameColors[idx];
+        final label = _gameLabels[idx];
+        final icon = _gameIcons[idx];
+        final gameData = games[key] as Map<String, dynamic>? ?? {
+          'levels_completed': 0,
+          'avg_score': 0.0,
+          'best_score': 0.0,
+        };
+        final levels = gameData['levels_completed'] as int? ?? 0;
+        final avg = (gameData['avg_score'] as num?)?.toDouble() ?? 0.0;
+        final best = (gameData['best_score'] as num?)?.toDouble() ?? 0.0;
+        final progress = levels / 10.0;
+
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.13),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+            border: Border.all(color: color.withValues(alpha: 0.3), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                  color: color.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4)),
+            ],
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Text(emoji, style: const TextStyle(fontSize: 24)),
-                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.15),
+                        shape: BoxShape.circle),
+                    child: Icon(icon, color: color, size: 28),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(label,
-                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+                        style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF2D3142))),
                   ),
-                  Text('$levels/10',
-                      style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold)),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12)),
+                    child: Text('$levels/10 Levels',
+                        style: TextStyle(
+                            color: color,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13)),
+                  ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: LinearProgressIndicator(
                   value: progress,
-                  backgroundColor: Colors.white.withValues(alpha: 0.15),
+                  backgroundColor: color.withValues(alpha: 0.1),
                   valueColor: AlwaysStoppedAnimation<Color>(color),
-                  minHeight: 8,
+                  minHeight: 10,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _miniStat(AppTranslations.t('avg'), '${avg.toStringAsFixed(1)}%', Colors.white70),
-                  const SizedBox(width: 20),
-                  _miniStat(AppTranslations.t('best'), '${best.toStringAsFixed(1)}%', const Color(0xFFFFD700)),
-                  const Spacer(),
-                  _miniStat(AppTranslations.t('levels'), '$levels', color),
+                  _buildMiniStat(AppTranslations.t('avg'),
+                      '${avg.toStringAsFixed(1)}%', color),
+                  _buildMiniStat(AppTranslations.t('best'),
+                      '${best.toStringAsFixed(1)}%', const Color(0xFFEAB308)),
+                  _buildMiniStat(
+                      AppTranslations.t('levels'), '$levels', color),
                 ],
               ),
             ],
           ),
-        ),
-      );
-    });
+        );
+      }),
+    );
   }
 
-  Widget _miniStat(String label, String value, Color valueColor) {
+  Widget _buildMiniStat(String label, String value, Color color) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 11)),
-        Text(value, style: TextStyle(color: valueColor, fontSize: 13, fontWeight: FontWeight.bold)),
+        Text(value,
+            style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: color)),
+        const SizedBox(height: 4),
+        Text(label,
+            style: const TextStyle(
+                fontSize: 11,
+                color: Colors.black54,
+                fontWeight: FontWeight.w600)),
       ],
     );
   }
 
   Widget _buildRecentScores() {
     final recent = (_data['recent_scores'] as List<dynamic>?) ?? [];
+
     if (recent.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.1),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(18),
+          boxShadow: const [
+            BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4))
+          ],
         ),
-        child: Center(
-          child: Text(AppTranslations.t('no_activity'),
-              style: const TextStyle(color: Colors.white70, fontSize: 14)),
+        child: const Center(
+          child: Text('No recent activity yet.',
+              style: TextStyle(color: Colors.black54, fontSize: 14)),
         ),
       );
     }
@@ -389,64 +348,69 @@ class _DashboardScreenState extends State<DashboardScreen> {
       'pronunciation': Color(0xFF22C55E),
       'vocabulary': Color(0xFFF97316),
     };
-    const gameEmojis = {
-      'fluency': '📖',
-      'pronunciation': '🎤',
-      'vocabulary': '🧠',
+    const gameIcons = {
+      'fluency': Icons.menu_book_rounded,
+      'pronunciation': Icons.mic_rounded,
+      'vocabulary': Icons.psychology_rounded,
     };
 
-    return Column(
-      children: recent.map((item) {
-        final r = item as Map<String, dynamic>;
-        final game = r['game_type'] as String;
-        final level = r['level'] as int;
-        final score = (r['score'] as num).toDouble();
-        final color = gameColors[game] ?? Colors.purple;
-        final emoji = gameEmojis[game] ?? '🎮';
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: const [
+          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4))
+        ],
+      ),
+      child: ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: recent.length,
+        separatorBuilder: (_, __) => const Divider(height: 1),
+        itemBuilder: (ctx, i) {
+          final r = recent[i] as Map<String, dynamic>;
+          final game = r['game_type'] as String;
+          final level = r['level'] as int;
+          final score = (r['score'] as num).toDouble();
+          final color = gameColors[game] ?? Colors.purple;
+          final icon = gameIcons[game] ?? Icons.sports_esports;
 
-        return Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
-          ),
-          child: Row(
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 20)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(game[0].toUpperCase() + game.substring(1),
-                        style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                    Text('${AppTranslations.t('level')} $level',
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 12)),
-                  ],
-                ),
+          return ListTile(
+            leading: CircleAvatar(
+              backgroundColor: color.withValues(alpha: 0.15),
+              child: Icon(icon, color: color, size: 20),
+            ),
+            title: Text(
+              game[0].toUpperCase() + game.substring(1),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: Text('Level $level',
+                style: const TextStyle(color: Colors.black54)),
+            trailing: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: color.withValues(alpha: 0.5)),
-                ),
-                child: Text('${score.toStringAsFixed(0)}%',
-                    style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.bold)),
+              child: Text(
+                '${score.toStringAsFixed(0)}%',
+                style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13),
               ),
-            ],
-          ),
-        );
-      }).toList(),
+            ),
+          );
+        },
+      ),
     );
   }
 
   Widget _buildLeaderboardButton() {
     return GestureDetector(
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LeaderboardScreen())),
+      onTap: () => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => const LeaderboardScreen())),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 16),
@@ -468,8 +432,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             const Text('🏆', style: TextStyle(fontSize: 22)),
             const SizedBox(width: 10),
-            Text(AppTranslations.t('view_leaderboard'),
-                style: const TextStyle(color: Color(0xFF1A1A1A), fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              AppTranslations.t('view_leaderboard'),
+              style: const TextStyle(
+                  color: Color(0xFF1A1A1A),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold),
+            ),
           ],
         ),
       ),

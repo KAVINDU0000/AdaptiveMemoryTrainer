@@ -120,6 +120,7 @@ class _LevelMapPageState extends State<LevelMapPage> {
       context: context,
       barrierDismissible: false,
       builder: (_) => Dialog(
+        backgroundColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
         child: Container(
           padding: const EdgeInsets.all(32),
@@ -127,24 +128,28 @@ class _LevelMapPageState extends State<LevelMapPage> {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Colors.yellow.shade100, Colors.orange.shade100],
+              colors: [const Color(0xFF1A1A2E), const Color(0xFF16213E)],
             ),
             borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: colors[0].withValues(alpha: 0.50), width: 1.5),
+            boxShadow: [
+              BoxShadow(color: colors[0].withValues(alpha: 0.35), blurRadius: 32, spreadRadius: 2),
+            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('🏆', style: TextStyle(fontSize: 72)),
-              const SizedBox(height: 16),
+              const Text('🏆', style: TextStyle(fontSize: 80)),
+              const SizedBox(height: 12),
               const Text(
                 'All Levels Done!',
-                style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.deepOrange),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Text(
-                'You finished all 5 levels of $_gameTitle!\nYou are a superstar!',
-                style: TextStyle(fontSize: 18, color: Colors.orange.shade800, fontWeight: FontWeight.w500),
+                'You finished all 5 levels of $_gameTitle!\nYou are a superstar! 🌟',
+                style: TextStyle(fontSize: 16, color: Colors.white.withValues(alpha: 0.75), fontWeight: FontWeight.w500),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
@@ -152,41 +157,44 @@ class _LevelMapPageState extends State<LevelMapPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(5, (_) => const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 3),
-                  child: Icon(Icons.star_rounded, color: Colors.amber, size: 36),
+                  child: Icon(Icons.star_rounded, color: Colors.amber, size: 38),
                 )),
               ),
               const SizedBox(height: 28),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: colors),
-                        borderRadius: BorderRadius.circular(25),
-                        boxShadow: [BoxShadow(color: colors[0].withValues(alpha: 0.4), blurRadius: 12, offset: const Offset(0, 5))],
-                      ),
-                      child: const Text('Play Again', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+              // Play Again – filled
+              SizedBox(
+                width: double.infinity,
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 52),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: colors),
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [BoxShadow(color: colors[0].withValues(alpha: 0.40), blurRadius: 14, offset: const Offset(0, 5))],
+                    ),
+                    child: const Center(
+                      child: Text('Play Again', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                     ),
                   ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.pop(context);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(25),
-                        border: Border.all(color: colors[0], width: 2),
-                      ),
-                      child: Text('Home', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colors[0])),
-                    ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Home – outlined
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.pop(context);
+                  },
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: colors[0].withValues(alpha: 0.60), width: 1.5),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    minimumSize: const Size(double.infinity, 52),
                   ),
-                ],
+                  child: Text('Home', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colors[0])),
+                ),
               ),
             ],
           ),
@@ -225,53 +233,66 @@ class _LevelMapPageState extends State<LevelMapPage> {
           SafeArea(
             child: Column(
               children: [
-                // Header
+                // Header bar – dark semi-transparent
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white, size: 28),
-                      ),
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(25),
-                            boxShadow: [BoxShadow(color: colors[0].withValues(alpha: 0.4), blurRadius: 12, offset: const Offset(0, 4))],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(_gameEmoji, style: const TextStyle(fontSize: 28)),
-                              const SizedBox(width: 10),
-                              Text(
-                                _gameTitle,
-                                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: colors[0].withValues(alpha: 0.9)),
-                              ),
-                            ],
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.30),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 1),
+                    ),
+                    child: Row(
+                      children: [
+                        // Back button – circular
+                        GestureDetector(
+                          onTap: () => Navigator.pop(context),
+                          child: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.15),
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1),
+                            ),
+                            child: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white, size: 18),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 48),
-                    ],
+                        const SizedBox(width: 12),
+                        // Game emoji + title
+                        Text(_gameEmoji, style: const TextStyle(fontSize: 26)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _gameTitle,
+                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        // "Choose level" badge
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: colors[0].withValues(alpha: 0.30),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: colors[0].withValues(alpha: 0.50), width: 1),
+                          ),
+                          child: Text(
+                            'Pick level',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors[0]),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-
-                // Sub-title
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    'Choose your level!',
-                    style: TextStyle(fontSize: 18, color: Colors.white.withValues(alpha: 0.9), fontWeight: FontWeight.w600),
-                  ),
-                ),
+                const SizedBox(height: 8),
 
                 // Level path
                 Expanded(
                   child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                     child: _LevelPath(
                       gameKey: _gameKey,
@@ -432,7 +453,7 @@ class _LevelPath extends StatelessWidget {
         final segStickers = _stickersForSegment(i);
         final pathColor = nextUnlocked
             ? themeColors[0]
-            : Colors.white.withValues(alpha: 0.4);
+            : Colors.white.withValues(alpha: 0.25);
 
         items.add(
           SizedBox(
@@ -609,16 +630,16 @@ class _LevelNodeState extends State<_LevelNode>
           ),
           const SizedBox(height: 6),
 
-          // Level circle
+          // Level circle – min 70×70
           AnimatedBuilder(
             animation: _pulse,
             builder: (_, child) {
-              final scale = isActive ? 1.0 + _pulse.value * 0.08 : 1.0;
+              final scale = isActive ? 1.0 + _pulse.value * 0.10 : 1.0;
               return Transform.scale(scale: scale, child: child);
             },
             child: Container(
-              width: 88,
-              height: 88,
+              width: 82,
+              height: 82,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: widget.unlocked
@@ -628,28 +649,32 @@ class _LevelNodeState extends State<_LevelNode>
                         colors: widget.themeColors,
                       )
                     : null,
-                color: widget.unlocked ? null : Colors.grey.shade400,
+                color: widget.unlocked ? null : Colors.grey.shade600,
                 boxShadow: [
                   BoxShadow(
                     color: widget.unlocked
-                        ? widget.themeColors[0].withValues(alpha: 0.55)
-                        : Colors.grey.withValues(alpha: 0.3),
-                    blurRadius: 16,
+                        ? widget.themeColors[0].withValues(alpha: 0.65)
+                        : Colors.black.withValues(alpha: 0.25),
+                    blurRadius: isActive ? 24 : 14,
+                    spreadRadius: isActive ? 3 : 0,
                     offset: const Offset(0, 6),
                   ),
                 ],
-                border: Border.all(color: Colors.white, width: 5),
+                border: Border.all(
+                  color: widget.unlocked ? Colors.white : Colors.white.withValues(alpha: 0.30),
+                  width: 4,
+                ),
               ),
               child: Center(
                 child: widget.unlocked
                     ? Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text('${widget.level}', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white)),
-                          Text('LVL', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.85))),
+                          Text('${widget.level}', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.white)),
+                          Text('LVL', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.85))),
                         ],
                       )
-                    : const Icon(Icons.lock_rounded, color: Colors.white, size: 36),
+                    : const Icon(Icons.lock_rounded, color: Colors.white54, size: 32),
               ),
             ),
           ),
@@ -670,7 +695,7 @@ class _CurvedPathPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 5
+      ..strokeWidth = 8
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
@@ -689,8 +714,8 @@ class _CurvedPathPainter extends CustomPainter {
     final totalLen = metrics.length;
     double dist = 0;
     bool draw = true;
-    const dash = 14.0;
-    const gap = 9.0;
+    const dash = 18.0;
+    const gap = 10.0;
 
     while (dist < totalLen) {
       final seg = draw ? dash : gap;

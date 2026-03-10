@@ -9,6 +9,14 @@ import '../services/auth_service.dart';
 import 'comprehensive_dashboard_screen.dart';
 import 'profile_screen.dart';
 
+// ─── Design tokens ───────────────────────────────────────────────────────────
+const _kPrimary   = Color(0xFF5C35D4);
+const _kBg        = Color(0xFFF0F2F8);
+const _kCardBg    = Colors.white;
+const _kTextDark  = Color(0xFF1A1A2E);
+const _kTextMid   = Color(0xFF5A5A7A);
+const _kTextLight = Color(0xFF9B9BB5);
+
 class MainPlatformHome extends StatefulWidget {
   const MainPlatformHome({super.key});
 
@@ -16,34 +24,30 @@ class MainPlatformHome extends StatefulWidget {
   State<MainPlatformHome> createState() => _MainPlatformHomeState();
 }
 
-class _MainPlatformHomeState extends State<MainPlatformHome> {
+class _MainPlatformHomeState extends State<MainPlatformHome>
+    with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
   late Timer _timer;
   late DateTime _currentTime;
   Map<String, dynamic>? user;
   bool _isLoadingUser = true;
-
-  // Base typography conforming to high readability / dyslexia-friendly standards.
-  // Large letterSpacing and wordSpacing help separate distinguishing characteristics.
-  final TextStyle _baseTextStyle = const TextStyle(
-    fontFamily: 'Roboto', // Accessible standard fallback
-    letterSpacing: 1.2,
-    wordSpacing: 2.0,
-    height: 1.3,
-  );
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnim;
 
   @override
   void initState() {
     super.initState();
     _loadUser();
     _currentTime = DateTime.now();
-    _timer = Timer.periodic(const Duration(minutes: 1), (timer) {
-      if (mounted) {
-        setState(() {
-          _currentTime = DateTime.now();
-        });
-      }
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) setState(() => _currentTime = DateTime.now());
     });
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+    _fadeAnim = CurvedAnimation(parent: _fadeController, curve: Curves.easeOut);
+    _fadeController.forward();
   }
 
   Future<void> _loadUser() async {
@@ -59,407 +63,167 @@ class _MainPlatformHomeState extends State<MainPlatformHome> {
   @override
   void dispose() {
     _timer.cancel();
+    _fadeController.dispose();
     super.dispose();
   }
 
-  String _formatDateTime() {
-    final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    String month = months[_currentTime.month - 1];
-    int day = _currentTime.day;
-    int hour = _currentTime.hour;
-    int minute = _currentTime.minute;
-    String ampm = hour >= 12 ? 'PM' : 'AM';
-    hour = hour % 12;
-    if (hour == 0) hour = 12;
-    String minStr = minute.toString().padLeft(2, '0');
+  String _greeting() {
+    final h = _currentTime.hour;
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
 
-    return '$month $day, $hour:$minStr $ampm';
+  String _formatDateTime() {
+    const months = [
+      'Jan','Feb','Mar','Apr','May','Jun',
+      'Jul','Aug','Sep','Oct','Nov','Dec',
+    ];
+    final m = months[_currentTime.month - 1];
+    final d = _currentTime.day;
+    int h = _currentTime.hour;
+    final ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (h == 0) h = 12;
+    final min = _currentTime.minute.toString().padLeft(2, '0');
+    return '$m $d  •  $h:$min $ampm';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC), // Soft, low-glare background
-      body: _buildBody(),
+      backgroundColor: _kBg,
+      body: FadeTransition(opacity: _fadeAnim, child: _buildBody()),
       bottomNavigationBar: _buildBottomNav(),
     );
   }
 
   Widget _buildBody() {
-    if (_currentIndex == 2) {
-      return const ComprehensiveDashboardScreen();
-    }
-    if (_currentIndex == 3) {
-      return const ProfileScreen();
-    }
-    // Default to Home for other indices for now
-    return SafeArea(
-      child: Column(
-        children: [
-          _buildTopAppBar(),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildWelcomeSection(),
-                  const SizedBox(height: 24),
-                  _buildModulesGrid(),
-                  const SizedBox(height: 24),
-                  _buildDailySummary(),
-                  const SizedBox(height: 24),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+    if (_currentIndex == 2) return const ComprehensiveDashboardScreen();
+    if (_currentIndex == 3) return const ProfileScreen();
 
-  Widget _buildTopAppBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Dyslexia Learning Platform',
-            style: _baseTextStyle.copyWith(
-              fontSize: 16,
-              color: Colors.deepPurple[700],
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  const CircleAvatar(
-                    radius: 28,
-                    backgroundColor: Color(0xFFD1C4E9), // Soft purple
-                    child: Icon(Icons.person, color: Colors.deepPurple, size: 36),
-                  ),
-                  const SizedBox(width: 16),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _isLoadingUser 
-                            ? 'Hello... 👋' 
-                            : 'Hello, ${user?['display_name'] ?? user?['username'] ?? 'User'} 👋',
-                        style: _baseTextStyle.copyWith(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _formatDateTime(),
-                        style: _baseTextStyle.copyWith(
-                          fontSize: 16,
-                          color: Colors.grey[700],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.notifications_active_rounded, size: 30, color: Colors.amber),
-                  onPressed: () {},
-                ),
-              )
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWelcomeSection() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE3F2FD), // Pastel blue
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.blue.withOpacity(0.15),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          )
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Welcome back!',
-            style: _baseTextStyle.copyWith(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-              color: Colors.blue[900],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Let\'s play and learn today.',
-            style: _baseTextStyle.copyWith(
-              fontSize: 18,
-              color: Colors.blue[800],
-            ),
-          ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.7),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    return Column(
+      children: [
+        _buildHeader(),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildProgressIndicator(
-                  icon: Icons.local_fire_department_rounded,
-                  value: '3 Days',
-                  label: 'Streak',
-                  color: Colors.deepOrange,
-                ),
-                Container(width: 2, height: 40, color: Colors.blue.withOpacity(0.2)),
-                _buildProgressIndicator(
-                  icon: Icons.star_rounded,
-                  value: '1,250',
-                  label: 'Total Score',
-                  color: Colors.amber[700]!,
-                ),
-                Container(width: 2, height: 40, color: Colors.blue.withOpacity(0.2)),
-                _buildProgressIndicator(
-                  icon: Icons.task_alt_rounded,
-                  value: '80%',
-                  label: 'Daily',
-                  color: Colors.green[600]!,
-                ),
+                const SizedBox(height: 20),
+                _buildStatsRow(),
+                const SizedBox(height: 28),
+                _sectionTitle('Learning Modules'),
+                const SizedBox(height: 14),
+                _buildModulesList(),
+                const SizedBox(height: 28),
+                _sectionTitle("Today's Progress"),
+                const SizedBox(height: 14),
+                _buildDailySummary(),
               ],
             ),
           ),
-        ],
+        ),
+      ],
+    );
+  }
+
+  // ─── Header ───────────────────────────────────────────────────────────────
+
+  Widget _buildHeader() {
+    final name = _isLoadingUser
+        ? '...'
+        : (user?['display_name'] ?? user?['username'] ?? 'User') as String;
+    final initials = name.isNotEmpty ? name[0].toUpperCase() : 'U';
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF3B1FA0), Color(0xFF7C5CE6)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
       ),
-    );
-  }
-
-  Widget _buildProgressIndicator({
-    required IconData icon,
-    required String value,
-    required String label,
-    required Color color,
-  }) {
-    return Column(
-      children: [
-        Icon(icon, color: color, size: 32),
-        const SizedBox(height: 8),
-        Text(
-          value,
-          style: _baseTextStyle.copyWith(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black87,
-          ),
-        ),
-        Text(
-          label,
-          style: _baseTextStyle.copyWith(
-            fontSize: 14,
-            color: Colors.black54,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildModulesGrid() {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      mainAxisSpacing: 16,
-      crossAxisSpacing: 16,
-      childAspectRatio: 0.55, // Adjusted to prevent RenderFlex overflow on small screens
-      children: [
-        _buildModuleCard(
-          title: 'Short-Term Memory',
-          description: 'Train your memory skills.',
-          icon: Icons.psychology_rounded,
-          backgroundColor: const Color(0xFFFCE4EC), // Soft pink
-          iconColor: Colors.pink[400]!,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const HomeScreen()),
-            );
-          },
-        ),
-        _buildModuleCard(
-          title: 'Reading Trainer',
-          description: 'Improve your reading and vocabulary',
-          icon: Icons.palette_rounded,
-          backgroundColor: const Color(0xFFE8F5E9), // Soft green
-          iconColor: Colors.green[500]!,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const dyslexia_home.HomeScreen()),
-            );
-          },
-        ),
-        _buildModuleCard(
-          title: 'Motor Coordination & Literacy',
-          description: 'Improve writing and movement skills.',
-          icon: Icons.edit_rounded,
-          backgroundColor: const Color(0xFFFFF3E0), // Soft orange
-          iconColor: Colors.orange[500]!,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const ProviderScope(
-                  child: motor_coordination.App(),
-                ),
-              ),
-            );
-          },
-        ),
-        _buildModuleCard(
-          title: 'Enhance Colour coordination',
-          description: 'Learn to identify colors.',
-          icon: Icons.format_shapes_rounded,
-          backgroundColor: const Color(0xFFF3E5F5), // Soft purple
-          iconColor: Colors.purple[400]!,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const colour_id.HomePage()),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildModuleCard({
-    required String title,
-    required String description,
-    required IconData icon,
-    required Color backgroundColor,
-    required Color iconColor,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: backgroundColor,
-      borderRadius: BorderRadius.circular(28),
-      elevation: 4,
-      shadowColor: backgroundColor.withOpacity(0.5),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(28),
-        splashColor: iconColor.withOpacity(0.2),
-        highlightColor: iconColor.withOpacity(0.1),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Colors.white, width: 2),
-          ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 30),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: 32, color: iconColor),
-              ),
-              const SizedBox(height: 6),
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+              // Top row
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: _baseTextStyle.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black87,
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFB39DDB),
+                          shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        description,
-                        textAlign: TextAlign.center,
-                        style: _baseTextStyle.copyWith(
-                          fontSize: 12,
-                          color: Colors.black54,
+                      const SizedBox(width: 8),
+                      const Text(
+                        'ADAPTIVE LEARNING',
+                        style: TextStyle(
+                          color: Color(0xFFD1C4E9),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.8,
                         ),
                       ),
                     ],
                   ),
-                ),
+                  _NotificationBell(onTap: () {}),
+                ],
               ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: iconColor.withOpacity(0.2),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    )
-                  ],
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Play',
-                      style: _baseTextStyle.copyWith(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: iconColor,
-                      ),
+              const SizedBox(height: 20),
+              // Avatar + greeting
+              Row(
+                children: [
+                  _Avatar(initials: initials),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _greeting(),
+                          style: const TextStyle(
+                            color: Color(0xFFCBB8FF),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          name,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.3,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _formatDateTime(),
+                          style: const TextStyle(
+                            color: Color(0xFFB0BEC5),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 4),
-                    Icon(Icons.play_arrow_rounded, size: 16, color: iconColor),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -468,104 +232,600 @@ class _MainPlatformHomeState extends State<MainPlatformHome> {
     );
   }
 
-  Widget _buildDailySummary() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          )
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Today's Progress",
-            style: _baseTextStyle.copyWith(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: Colors.blueGrey[900],
-            ),
-          ),
-          const SizedBox(height: 20),
-          _buildSummaryRow(Icons.timer_rounded, '25 minutes trained', Colors.blue),
-          const SizedBox(height: 16),
-          _buildSummaryRow(Icons.emoji_events_rounded, 'Best Score: 120', Colors.orange),
-          const SizedBox(height: 16),
-          _buildSummaryRow(Icons.military_tech_rounded, '2 Achievements unlocked', Colors.purple),
-        ],
-      ),
-    );
-  }
+  // ─── Stats row ────────────────────────────────────────────────────────────
 
-  Widget _buildSummaryRow(IconData icon, String text, Color color) {
+  Widget _buildStatsRow() {
     return Row(
       children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Icon(icon, color: color, size: 28),
+        _StatCard(
+          icon: Icons.local_fire_department_rounded,
+          value: '3',
+          unit: ' days',
+          label: 'Streak',
+          color: const Color(0xFFFF6B35),
+          bgColor: const Color(0xFFFFF0EB),
         ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Text(
-            text,
-            style: _baseTextStyle.copyWith(
-              fontSize: 18,
-              color: Colors.black87,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+        const SizedBox(width: 10),
+        _StatCard(
+          icon: Icons.star_rounded,
+          value: '1,250',
+          unit: ' pts',
+          label: 'Score',
+          color: const Color(0xFFFFAB00),
+          bgColor: const Color(0xFFFFFDE7),
+        ),
+        const SizedBox(width: 10),
+        _StatCard(
+          icon: Icons.task_alt_rounded,
+          value: '80',
+          unit: '%',
+          label: 'Daily',
+          color: const Color(0xFF43A047),
+          bgColor: const Color(0xFFEDF7ED),
         ),
       ],
     );
   }
 
-  Widget _buildBottomNav() {
+  // ─── Section title ────────────────────────────────────────────────────────
+
+  Widget _sectionTitle(String title) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.bold,
+        color: _kTextDark,
+        letterSpacing: 0.2,
+      ),
+    );
+  }
+
+  // ─── Modules list (vertical, no overflow) ────────────────────────────────
+
+  Widget _buildModulesList() {
+    final modules = [
+      _ModuleData(
+        title: 'Short-Term Memory',
+        description: 'Train with adaptive memory challenges.',
+        icon: Icons.psychology_rounded,
+        gradient: const [Color(0xFFD63384), Color(0xFFEC407A)],
+        tag: 'Memory',
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => const HomeScreen())),
+      ),
+      _ModuleData(
+        title: 'Reading Trainer',
+        description: 'Improve reading speed and vocabulary.',
+        icon: Icons.menu_book_rounded,
+        gradient: const [Color(0xFF00897B), Color(0xFF26A69A)],
+        tag: 'Literacy',
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => const dyslexia_home.HomeScreen())),
+      ),
+      _ModuleData(
+        title: 'Motor & Literacy',
+        description: 'Improve writing and movement skills.',
+        icon: Icons.edit_rounded,
+        gradient: const [Color(0xFFE65100), Color(0xFFFB8C00)],
+        tag: 'Motor',
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const ProviderScope(child: motor_coordination.App()),
+          ),
+        ),
+      ),
+      _ModuleData(
+        title: 'Colour Coordination',
+        description: 'Sharpen colour recognition skills.',
+        icon: Icons.palette_rounded,
+        gradient: const [Color(0xFF5E35B1), Color(0xFF7E57C2)],
+        tag: 'Vision',
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => const colour_id.HomePage())),
+      ),
+    ];
+
+    // 2-column grid using rows to avoid aspect ratio overflow
+    final rows = <Widget>[];
+    for (int i = 0; i < modules.length; i += 2) {
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _ModuleCard(data: modules[i])),
+              const SizedBox(width: 12),
+              if (i + 1 < modules.length)
+                Expanded(child: _ModuleCard(data: modules[i + 1]))
+              else
+                const Expanded(child: SizedBox()),
+            ],
+          ),
+        ),
+      );
+      if (i + 2 < modules.length) rows.add(const SizedBox(height: 12));
+    }
+
+    return Column(children: rows);
+  }
+
+  // ─── Daily summary ────────────────────────────────────────────────────────
+
+  Widget _buildDailySummary() {
     return Container(
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
+        color: _kCardBg,
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 20,
-            offset: const Offset(0, -4),
-          )
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
-          selectedItemColor: Colors.deepPurple,
-          unselectedItemColor: Colors.grey[400],
-          showUnselectedLabels: true,
-          selectedLabelStyle: _baseTextStyle.copyWith(fontSize: 14, fontWeight: FontWeight.bold),
-          unselectedLabelStyle: _baseTextStyle.copyWith(fontSize: 12, fontWeight: FontWeight.bold),
-          iconSize: 32,
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Home'),
-            BottomNavigationBarItem(icon: Icon(Icons.videogame_asset_rounded), label: 'Games'),
-            BottomNavigationBarItem(icon: Icon(Icons.bar_chart_rounded), label: 'Progress'),
-            BottomNavigationBarItem(icon: Icon(Icons.person_rounded), label: 'Profile'),
+      child: Column(
+        children: [
+          _ProgressRow(
+            icon: Icons.timer_rounded,
+            label: 'Time trained today',
+            value: '25 min',
+            progress: 0.6,
+            color: const Color(0xFF42A5F5),
+          ),
+          const SizedBox(height: 18),
+          _ProgressRow(
+            icon: Icons.emoji_events_rounded,
+            label: 'Best session score',
+            value: '120 pts',
+            progress: 0.75,
+            color: const Color(0xFFFFA726),
+          ),
+          const SizedBox(height: 18),
+          _ProgressRow(
+            icon: Icons.military_tech_rounded,
+            label: 'Achievements',
+            value: '2 unlocked',
+            progress: 0.4,
+            color: const Color(0xFFAB47BC),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── Bottom nav ───────────────────────────────────────────────────────────
+
+  Widget _buildBottomNav() {
+    const items = [
+      _NavItem(icon: Icons.home_rounded, label: 'Home'),
+      _NavItem(icon: Icons.videogame_asset_rounded, label: 'Games'),
+      _NavItem(icon: Icons.bar_chart_rounded, label: 'Progress'),
+      _NavItem(icon: Icons.person_rounded, label: 'Profile'),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: _kCardBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 24,
+            offset: const Offset(0, -6),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: List.generate(items.length, (i) {
+              final selected = i == _currentIndex;
+              return GestureDetector(
+                onTap: () => setState(() => _currentIndex = i),
+                behavior: HitTestBehavior.opaque,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOut,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: selected ? 16 : 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? _kPrimary.withValues(alpha: 0.12)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        items[i].icon,
+                        color: selected ? _kPrimary : _kTextLight,
+                        size: 24,
+                      ),
+                      if (selected) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          items[i].label,
+                          style: const TextStyle(
+                            color: _kPrimary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Small reusable widgets ───────────────────────────────────────────────────
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.initials});
+  final String initials;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 54,
+      height: 54,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          colors: [Color(0xFFCFBEFF), Color(0xFFFFFFFF)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 2.5),
+      ),
+      child: Center(
+        child: Text(
+          initials,
+          style: const TextStyle(
+            color: Color(0xFF5C35D4),
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NotificationBell extends StatelessWidget {
+  const _NotificationBell({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.15),
+          shape: BoxShape.circle,
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const Icon(Icons.notifications_rounded, color: Colors.white, size: 22),
+            Positioned(
+              top: 9,
+              right: 9,
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFF5252),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.icon,
+    required this.value,
+    required this.unit,
+    required this.label,
+    required this.color,
+    required this.bgColor,
+  });
+
+  final IconData icon;
+  final String value, unit, label;
+  final Color color, bgColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: color.withValues(alpha: 0.2), width: 1.5),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: 24),
+            const SizedBox(height: 6),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: RichText(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: value,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    TextSpan(
+                      text: unit,
+                      style: TextStyle(
+                        color: color.withValues(alpha: 0.7),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: const TextStyle(
+                color: _kTextMid,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ModuleData {
+  const _ModuleData({
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.gradient,
+    required this.tag,
+    required this.onTap,
+  });
+
+  final String title, description, tag;
+  final IconData icon;
+  final List<Color> gradient;
+  final VoidCallback onTap;
+}
+
+class _ModuleCard extends StatelessWidget {
+  const _ModuleCard({required this.data});
+  final _ModuleData data;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: data.onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: data.gradient,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: data.gradient.first.withValues(alpha: 0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Tag chip
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.22),
+                borderRadius: BorderRadius.circular(30),
+              ),
+              child: Text(
+                data.tag,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Icon
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.22),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(data.icon, color: Colors.white, size: 24),
+            ),
+            const SizedBox(height: 12),
+            // Title
+            Text(
+              data.title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                height: 1.25,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            // Description
+            Text(
+              data.description,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.82),
+                fontSize: 10.5,
+                height: 1.35,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 14),
+            // Start button
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Start',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(width: 3),
+                      Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 12),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProgressRow extends StatelessWidget {
+  const _ProgressRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.progress,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label, value;
+  final double progress;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(icon, color: color, size: 20),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: const TextStyle(
+                        color: _kTextDark,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    value,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  backgroundColor: color.withValues(alpha: 0.12),
+                  valueColor: AlwaysStoppedAnimation<Color>(color),
+                  minHeight: 6,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NavItem {
+  const _NavItem({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
 }

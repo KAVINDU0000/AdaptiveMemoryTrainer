@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:io' show Platform;
+import 'dart:ui';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -294,145 +295,208 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
 
   Widget _intro() => Scaffold(
         body: Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.green.shade200,
-                Colors.teal.shade200,
-                Colors.cyan.shade200,
-              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF0A2818), Color(0xFF0D1F10), Color(0xFF061208)],
             ),
           ),
           child: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  const SizedBox(height: 16),
-                  // Fun title
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(30),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.teal.withValues(alpha: 0.3),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        const Text(
-                          '🧺',
-                          style: TextStyle(fontSize: 60),
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Colour Sorting',
-                          style: TextStyle(
-                            fontSize: 40,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.deepPurple,
+            child: Stack(
+              children: [
+                SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(24, 72, 24, 32),
+                  child: Column(
+                    children: [
+                      // Emoji in gradient circle
+                      Container(
+                        width: 110,
+                        height: 110,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF22C55E), Color(0xFF15803D)],
                           ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF22C55E).withValues(alpha: 0.45),
+                              blurRadius: 30,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Sort into buckets!',
-                          style: TextStyle(
-                            fontSize: 20,
-                            color: Colors.teal.shade700,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  // How to play
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.88),
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'How to play:',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.deepPurple,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _introRow('👀', 'Each item has a colour dot'),
-                        const SizedBox(height: 8),
-                        _introRow('🧺', 'Tap a bucket to open it'),
-                        const SizedBox(height: 8),
-                        _introRow('✅', 'Pick the item that matches the bucket colour'),
-                        const SizedBox(height: 8),
-                        _introRow('⭐', 'Sort them all correctly for stars!'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                  // Start button
-                  GestureDetector(
-                    onTap: _startGame,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 24),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [Colors.green.shade400, Colors.teal.shade400],
-                        ),
-                        borderRadius: BorderRadius.circular(40),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.green.withValues(alpha: 0.5),
-                            blurRadius: 20,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
+                        child: const Center(child: Text('🧺', style: TextStyle(fontSize: 52))),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Icon(Icons.play_arrow_rounded, color: Colors.white, size: 40),
-                          SizedBox(width: 12),
-                          Text(
-                            'START GAME',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                      const SizedBox(height: 20),
+                      // Glassmorphism title card
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(28),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 22),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 1.5),
+                            ),
+                            child: Column(
+                              children: [
+                                const Text(
+                                  'Colour Sorting',
+                                  style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.5),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Sort items into the right buckets!',
+                                  style: TextStyle(fontSize: 16, color: Colors.white.withValues(alpha: 0.70), fontWeight: FontWeight.w500),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      // Mascot speech bubble
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              const Color(0xFF22C55E).withValues(alpha: 0.18),
+                              Colors.white.withValues(alpha: 0.06),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0xFF22C55E).withValues(alpha: 0.45), width: 1.5),
+                        ),
+                        child: Row(
+                          children: [
+                            const Text('🐻👋', style: TextStyle(fontSize: 28)),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'Hi! I\'m Beary! Let\'s sort colours together! 🌟',
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.90)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      // How to play – glassmorphism
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(22),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.14), width: 1),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('How to play', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.90))),
+                                const SizedBox(height: 14),
+                                _introStep(1, const Color(0xFF22C55E), 'Each item has a colour dot'),
+                                const SizedBox(height: 10),
+                                _introStep(2, const Color(0xFF22C55E), 'Tap a bucket to open it'),
+                                const SizedBox(height: 10),
+                                _introStep(3, const Color(0xFF22C55E), 'Pick the item matching the bucket colour'),
+                                const SizedBox(height: 10),
+                                _introStep(4, const Color(0xFF22C55E), 'Sort them all correctly for stars!'),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+                      // Full-width START button
+                      SizedBox(
+                        width: double.infinity,
+                        child: GestureDetector(
+                          onTap: _startGame,
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 64),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(colors: [Color(0xFF22C55E), Color(0xFF15803D)]),
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [BoxShadow(color: const Color(0xFF22C55E).withValues(alpha: 0.50), blurRadius: 20, offset: const Offset(0, 8))],
+                            ),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
+                                SizedBox(width: 10),
+                                Text('START GAME', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: Colors.white.withValues(alpha: 0.35), width: 1.5),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                            minimumSize: const Size(double.infinity, 52),
+                          ),
+                          child: Text('Back', style: TextStyle(fontSize: 16, color: Colors.white.withValues(alpha: 0.75))),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Circular back button top-left
+                Positioned(
+                  top: 8,
+                  left: 12,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white.withValues(alpha: 0.30), width: 1.5),
+                          color: Colors.white.withValues(alpha: 0.10),
+                        ),
+                        child: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white, size: 20),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  // Back button
-                  TextButton.icon(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back, size: 24, color: Colors.white),
-                    label: const Text(
-                      'Back',
-                      style: TextStyle(fontSize: 20, color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
+      );
+
+  Widget _introStep(int number, Color accent, String text) => Row(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: accent),
+            child: Center(child: Text('$number', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white))),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.85)))),
+        ],
       );
 
   Widget _game() {
@@ -440,200 +504,132 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
 
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Colors.lime.shade100,
-              Colors.teal.shade100,
-              Colors.cyan.shade100,
-            ],
+            colors: [Color(0xFF0A2818), Color(0xFF0D1F10), Color(0xFF061208)],
           ),
         ),
         child: SafeArea(
           child: Column(
             children: [
-              // SCORE + EMOTION BAR
+              // Compact dark top bar
               Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Score + level badge
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.green.shade700,
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: Text(
-                            'LVL ${widget.startLevel + 1}',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 12),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(25),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.1),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.check_circle,
-                                  color: Colors.green, size: 28),
-                              const SizedBox(width: 8),
-                              Text(
-                                '$correctAssignments / $totalItems',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 22,
-                                  color: Colors.deepPurple,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    // Emotion container
-                    ScaleTransition(
-                      scale: Tween(begin: 0.8, end: 1.2).animate(
-                        CurvedAnimation(parent: _emotionAnim, curve: Curves.elasticOut),
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                          color: const Color(0xFF22C55E),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          _emoji(currentEmotion),
-                          style: const TextStyle(fontSize: 32),
+                          'LVL ${widget.startLevel + 1}',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // PROGRESS BAR
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Container(
-                  height: 20,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
+                      const SizedBox(width: 10),
+                      const Icon(Icons.check_circle_rounded, color: Colors.greenAccent, size: 20),
+                      const SizedBox(width: 4),
+                      Text(
+                        '$correctAssignments / $totalItems',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
+                      ),
+                      const Spacer(),
+                      ScaleTransition(
+                        scale: Tween(begin: 0.8, end: 1.2).animate(
+                          CurvedAnimation(parent: _emotionAnim, curve: Curves.elasticOut),
+                        ),
+                        child: Text(_emoji(currentEmotion), style: const TextStyle(fontSize: 24)),
                       ),
                     ],
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      backgroundColor: Colors.transparent,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.green.shade400),
-                      minHeight: 20,
+                ),
+              ),
+              const SizedBox(height: 10),
+              // Thin gradient progress bar
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: progress.clamp(0.0, 1.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0xFF22C55E), Color(0xFF4ADE80)]),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
                     ),
                   ),
                 ),
               ),
-
-              const SizedBox(height: 20),
-
-              // ITEMS TO SORT
+              const SizedBox(height: 12),
+              // Items list
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
                     final item = items[index];
+                    final sorted = item.assignedBucket != null;
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.only(bottom: 10),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 8,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                          color: Colors.white.withValues(alpha: sorted ? 0.12 : 0.07),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: sorted
+                                ? const Color(0xFF22C55E).withValues(alpha: 0.50)
+                                : Colors.white.withValues(alpha: 0.10),
+                            width: 1,
+                          ),
                         ),
                         child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                           leading: Container(
-                            width: 50,
-                            height: 50,
+                            width: 48,
+                            height: 48,
                             decoration: BoxDecoration(
                               color: item.colour.color,
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 3),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: item.colour.color.withValues(alpha: 0.4),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.30), width: 2),
+                              boxShadow: [BoxShadow(color: item.colour.color.withValues(alpha: 0.45), blurRadius: 10)],
                             ),
                           ),
                           title: Text(
                             'Item ${item.id + 1}',
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.deepPurple,
-                            ),
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
                           ),
                           trailing: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
-                              color: item.assignedBucket != null
-                                  ? Colors.green.shade100
-                                  : Colors.grey.shade200,
-                              borderRadius: BorderRadius.circular(15),
+                              color: sorted
+                                  ? const Color(0xFF22C55E).withValues(alpha: 0.25)
+                                  : Colors.white.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
                               item.assignedBucket?.name ?? 'Not sorted',
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: item.assignedBucket != null
-                                    ? Colors.green.shade700
-                                    : Colors.grey.shade600,
+                                color: sorted ? const Color(0xFF4ADE80) : Colors.white38,
                               ),
                             ),
                           ),
@@ -643,43 +639,21 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
                   },
                 ),
               ),
-
-              // INSTRUCTION TEXT
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                margin: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Text(
-                      '👇',
-                      style: TextStyle(fontSize: 24),
-                    ),
-                    SizedBox(width: 12),
-                    Text(
-                      'Tap a bucket to sort!',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.deepPurple,
-                      ),
-                    ),
-                  ],
+              // Instruction
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  '👇  Tap a bucket to sort!',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.80)),
                 ),
               ),
-
-              const SizedBox(height: 16),
-
-              // BUCKETS
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              const SizedBox(height: 10),
+              // Buckets
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
+                  spacing: 10,
+                  runSpacing: 10,
                   alignment: WrapAlignment.center,
                   children: buckets.map((bucket) {
                     return GestureDetector(
@@ -687,152 +661,78 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
                         final item = await showDialog<_Item>(
                           context: context,
                           builder: (_) => Dialog(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
+                            backgroundColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
                             child: Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    bucket.color.withValues(alpha: 0.3),
-                                    bucket.color.withValues(alpha: 0.1),
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(30),
+                                color: const Color(0xFF0A2818),
+                                borderRadius: BorderRadius.circular(28),
+                                border: Border.all(color: bucket.color.withValues(alpha: 0.50), width: 1.5),
                               ),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Container(
-                                    width: 80,
-                                    height: 80,
+                                    width: 72,
+                                    height: 72,
                                     decoration: BoxDecoration(
                                       color: bucket.color,
                                       shape: BoxShape.circle,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: bucket.color.withValues(alpha: 0.5),
-                                          blurRadius: 15,
-                                          offset: const Offset(0, 5),
-                                        ),
-                                      ],
+                                      boxShadow: [BoxShadow(color: bucket.color.withValues(alpha: 0.50), blurRadius: 16)],
                                     ),
                                   ),
+                                  const SizedBox(height: 12),
+                                  Text('Choose item for', style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.60))),
+                                  Text(bucket.name, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: bucket.color)),
                                   const SizedBox(height: 16),
-                                  Text(
-                                    'Choose item for',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      color: Colors.grey.shade700,
-                                    ),
-                                  ),
-                                  Text(
-                                    bucket.name,
-                                    style: TextStyle(
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.bold,
-                                      color: bucket.color,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 20),
-                                  ...items.map((it) {
-                                    return Padding(
-                                      padding: const EdgeInsets.only(bottom: 8),
-                                      child: GestureDetector(
-                                        onTap: () => Navigator.pop(context, it),
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 20,
-                                            vertical: 16,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.circular(15),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.black.withValues(alpha: 0.1),
-                                                blurRadius: 5,
-                                                offset: const Offset(0, 3),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Container(
-                                                width: 40,
-                                                height: 40,
-                                                decoration: BoxDecoration(
-                                                  color: it.colour.color,
-                                                  shape: BoxShape.circle,
-                                                  border: Border.all(
-                                                    color: Colors.white,
-                                                    width: 2,
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 16),
-                                              Text(
-                                                'Item ${it.id + 1}',
-                                                style: const TextStyle(
-                                                  fontSize: 20,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.deepPurple,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                  ...items.map((it) => Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: GestureDetector(
+                                      onTap: () => Navigator.pop(context, it),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.08),
+                                          borderRadius: BorderRadius.circular(14),
+                                          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              width: 36,
+                                              height: 36,
+                                              decoration: BoxDecoration(color: it.colour.color, shape: BoxShape.circle),
+                                            ),
+                                            const SizedBox(width: 14),
+                                            Text('Item ${it.id + 1}',
+                                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                                          ],
                                         ),
                                       ),
-                                    );
-                                  }),
+                                    ),
+                                  )),
                                 ],
                               ),
                             ),
                           ),
                         );
-
                         if (item != null) _assignItem(item, bucket);
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                        constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              bucket.color,
-                              bucket.color.withValues(alpha: 0.7),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(25),
-                          boxShadow: [
-                            BoxShadow(
-                              color: bucket.color.withValues(alpha: 0.5),
-                              blurRadius: 12,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
+                          gradient: LinearGradient(colors: [bucket.color, bucket.color.withValues(alpha: 0.70)]),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [BoxShadow(color: bucket.color.withValues(alpha: 0.45), blurRadius: 10, offset: const Offset(0, 4))],
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
-                              Icons.shopping_basket,
-                              color: Colors.white,
-                              size: 28,
-                            ),
-                            const SizedBox(width: 12),
-                            Text(
-                              bucket.name,
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            ),
+                            const Icon(Icons.shopping_basket_rounded, color: Colors.white, size: 22),
+                            const SizedBox(width: 8),
+                            Text(bucket.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
                           ],
                         ),
                       ),
@@ -840,8 +740,7 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
                   }).toList(),
                 ),
               ),
-
-              const SizedBox(height: 16),
+              const SizedBox(height: 8),
             ],
           ),
         ),
@@ -850,157 +749,90 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
   }
 
   Widget _end() {
-    final accuracy =
-        _cumulativeTotal == 0 ? 0.0 : _cumulativeCorrect / _cumulativeTotal;
-
-    int stars = accuracy > 0.8
-        ? 3
-        : accuracy > 0.5
-            ? 2
-            : 1;
-
-    final encouragement = accuracy > 0.8
-        ? 'Excellent! 🎉'
-        : accuracy > 0.5
-            ? 'Good Work! 👏'
-            : 'Nice Try! 💪';
+    final accuracy = _cumulativeTotal == 0 ? 0.0 : _cumulativeCorrect / _cumulativeTotal;
+    final stars = accuracy > 0.8 ? 3 : accuracy > 0.5 ? 2 : 1;
+    final encouragement = accuracy > 0.8 ? 'Excellent! 🎉' : accuracy > 0.5 ? 'Good Work! 👏' : 'Nice Try! 💪';
+    final pct = (accuracy * 100).toStringAsFixed(0);
 
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.yellow.shade200,
-              Colors.lime.shade200,
-              Colors.green.shade200,
-            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF0A2818), Color(0xFF0D1F10), Color(0xFF061208)],
           ),
         ),
         child: SafeArea(
-          child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(32),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.green.withValues(alpha: 0.3),
-                        blurRadius: 20,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        encouragement,
-                        style: TextStyle(
-                          fontSize: 36,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.green.shade700,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          stars,
-                          (_) => const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 4),
-                            child: Icon(Icons.star, size: 50, color: Colors.amber),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.green.shade50,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.emoji_events, color: Colors.amber, size: 32),
-                            const SizedBox(width: 12),
-                            Text(
-                              '$_cumulativeCorrect / $_cumulativeTotal',
-                              style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.green.shade700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 50),
-                GestureDetector(
-                  onTap: _startGame,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Colors.green.shade400, Colors.teal.shade400],
-                      ),
-                      borderRadius: BorderRadius.circular(35),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.green.withValues(alpha: 0.5),
-                          blurRadius: 15,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: const Text(
-                      '🔄 Play Again',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
+                const Text('🐻🥳', style: TextStyle(fontSize: 56)),
+                const SizedBox(height: 12),
+                Text(encouragement,
+                    style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
+                    textAlign: TextAlign.center),
                 const SizedBox(height: 20),
-                GestureDetector(
-                  onTap: () {
-                    final acc = _cumulativeTotal == 0
-                        ? 0.0
-                        : _cumulativeCorrect / _cumulativeTotal;
-                    final starCount = acc > 0.8 ? 3 : acc > 0.5 ? 2 : 1;
-                    Navigator.pop(context, starCount);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(35),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 15,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(3, (i) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Icon(
+                      i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                      color: i < stars ? Colors.amber : Colors.white24,
+                      size: 52,
                     ),
-                    child: Text(
-                      '🗺️ Back to Map',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green.shade700,
+                  )),
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(child: _statCell('$pct%', 'Accuracy', const Color(0xFF22C55E))),
+                      Container(width: 1, height: 48, color: Colors.white12),
+                      Expanded(child: _statCell('$_cumulativeCorrect', 'Correct', Colors.greenAccent)),
+                      Container(width: 1, height: 48, color: Colors.white12),
+                      Expanded(child: _statCell('$_cumulativeTotal', 'Total', Colors.white54)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 36),
+                SizedBox(
+                  width: double.infinity,
+                  child: GestureDetector(
+                    onTap: _startGame,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 56),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0xFF22C55E), Color(0xFF15803D)]),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [BoxShadow(color: const Color(0xFF22C55E).withValues(alpha: 0.40), blurRadius: 16, offset: const Offset(0, 6))],
+                      ),
+                      child: const Center(
+                        child: Text('🔄  Play Again', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
                       ),
                     ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context, stars),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: Colors.white.withValues(alpha: 0.35), width: 1.5),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      minimumSize: const Size(double.infinity, 56),
+                    ),
+                    child: Text('🗺️  Back to Map', style: TextStyle(fontSize: 18, color: Colors.white.withValues(alpha: 0.80))),
                   ),
                 ),
               ],
@@ -1010,6 +842,14 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
       ),
     );
   }
+
+  Widget _statCell(String value, String label, Color color) => Column(
+        children: [
+          Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
+          const SizedBox(height: 2),
+          Text(label, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.55))),
+        ],
+      );
 
   String _emoji(String e) {
     switch (e) {
@@ -1025,19 +865,6 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
         return '😐';
     }
   }
-
-  Widget _introRow(String emoji, String text) => Row(
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 22)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(fontSize: 16, color: Colors.black87),
-            ),
-          ),
-        ],
-      );
 
   // ---------------- MASCOT / SPARKLES / REWARDS ----------------
 

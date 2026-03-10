@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:io' show Platform;
+import 'dart:ui';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -333,167 +334,212 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
   Widget _introScreen() {
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.deepOrange.shade200,
-              Colors.orange.shade200,
-              Colors.amber.shade200,
-            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF2D1A0A), Color(0xFF1A0F05), Color(0xFF0F0800)],
           ),
         ),
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Title card
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(30),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.deepOrange.withValues(alpha: 0.3),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        const Text('🎨', style: TextStyle(fontSize: 64)),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Colour Mixing!',
-                          style: TextStyle(
-                            fontSize: 38,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.deepOrange,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          'Mix two paints to make a new colour!',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: Colors.orange.shade700,
-                            fontWeight: FontWeight.w500,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-
-                  // How-to card
-                  Container(
-                    padding: const EdgeInsets.all(22),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.88),
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'How to play:',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.deepOrange,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        _tip('👀', 'Look at the target colour'),
-                        const SizedBox(height: 8),
-                        _tip('🖌️', 'Tap the 2 paints that mix to make it'),
-                        const SizedBox(height: 8),
-                        _tip('✅', 'Both must be right — it auto-checks!'),
-                        const SizedBox(height: 8),
-                        _tip('⭐', 'Score 80%+ to earn 3 stars'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 36),
-
-                  // Start button
-                  GestureDetector(
-                    onTap: _startGame,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 22),
+          child: Stack(
+            children: [
+              SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(24, 72, 24, 32),
+                child: Column(
+                  children: [
+                    // Emoji in gradient circle
+                    Container(
+                      width: 110,
+                      height: 110,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.deepOrange.shade500,
-                            Colors.orange.shade500,
-                          ],
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFF97316), Color(0xFFC2410C)],
                         ),
-                        borderRadius: BorderRadius.circular(40),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.deepOrange.withValues(alpha: 0.5),
-                            blurRadius: 20,
+                            color: const Color(0xFFF97316).withValues(alpha: 0.45),
+                            blurRadius: 30,
                             offset: const Offset(0, 10),
                           ),
                         ],
                       ),
+                      child: const Center(child: Text('🎨', style: TextStyle(fontSize: 52))),
+                    ),
+                    const SizedBox(height: 20),
+                    // Glassmorphism title card
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(28),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 22),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(28),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 1.5),
+                          ),
+                          child: Column(
+                            children: [
+                              const Text(
+                                'Colour Mixing',
+                                style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.5),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Mix two paints to make a new colour!',
+                                style: TextStyle(fontSize: 16, color: Colors.white.withValues(alpha: 0.70), fontWeight: FontWeight.w500),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    // Mascot speech bubble
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFFF97316).withValues(alpha: 0.18),
+                            Colors.white.withValues(alpha: 0.06),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0xFFF97316).withValues(alpha: 0.45), width: 1.5),
+                      ),
                       child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          Icon(Icons.play_arrow_rounded,
-                              color: Colors.white, size: 40),
-                          SizedBox(width: 12),
-                          Text(
-                            'START MIXING',
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                        children: [
+                          const Text('🐻👋', style: TextStyle(fontSize: 28)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Hi! I\'m Beary! Let\'s mix colours! 🌟',
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.90)),
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 28),
-                  TextButton.icon(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.arrow_back, size: 24, color: Colors.white),
-                    label: const Text(
-                      'Back',
-                      style: TextStyle(fontSize: 20, color: Colors.white),
+                    const SizedBox(height: 18),
+                    // How to play – glassmorphism
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.14), width: 1),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('How to play', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.90))),
+                              const SizedBox(height: 14),
+                              _introStep(1, const Color(0xFFF97316), 'Look at the target colour'),
+                              const SizedBox(height: 10),
+                              _introStep(2, const Color(0xFFF97316), 'Tap the 2 paints that mix to make it'),
+                              const SizedBox(height: 10),
+                              _introStep(3, const Color(0xFFF97316), 'Both must be right — it auto-checks!'),
+                              const SizedBox(height: 10),
+                              _introStep(4, const Color(0xFFF97316), 'Score 80%+ to earn 3 stars'),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    // Full-width START button
+                    SizedBox(
+                      width: double.infinity,
+                      child: GestureDetector(
+                        onTap: _startGame,
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 64),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFC2410C)]),
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [BoxShadow(color: const Color(0xFFF97316).withValues(alpha: 0.50), blurRadius: 20, offset: const Offset(0, 8))],
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
+                              SizedBox(width: 10),
+                              Text('START MIXING', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: Colors.white.withValues(alpha: 0.35), width: 1.5),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                          minimumSize: const Size(double.infinity, 52),
+                        ),
+                        child: Text('Back', style: TextStyle(fontSize: 16, color: Colors.white.withValues(alpha: 0.75))),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Circular back button top-left
+              Positioned(
+                top: 8,
+                left: 12,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(24),
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.30), width: 1.5),
+                        color: Colors.white.withValues(alpha: 0.10),
+                      ),
+                      child: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white, size: 20),
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _tip(String emoji, String text) {
-    return Row(
-      children: [
-        Text(emoji, style: const TextStyle(fontSize: 22)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(fontSize: 16, color: Colors.black87),
+  Widget _introStep(int number, Color accent, String text) => Row(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: accent),
+            child: Center(child: Text('$number', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white))),
           ),
-        ),
-      ],
-    );
-  }
+          const SizedBox(width: 12),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.85)))),
+        ],
+      );
+
 
   // ── Game screen ───────────────────────────────────────────────────────────────
   Widget _gameScreen() {
@@ -503,15 +549,11 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
 
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Colors.amber.shade100,
-              Colors.orange.shade50,
-              Colors.deepOrange.shade50,
-            ],
+            colors: [Color(0xFF2D1A0A), Color(0xFF1A0F05), Color(0xFF0F0800)],
           ),
         ),
         child: SafeArea(
@@ -519,150 +561,98 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
             children: [
               Column(
                 children: [
-                  // ── Top bar ───────────────────────────────────────────────
+                  // Compact dark top bar
                   Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // Level + score column
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: Colors.deepOrange,
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              child: Text(
-                                'LVL ${widget.startLevel + 1}',
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 18, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(22),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.1),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.auto_fix_high,
-                                      color: Colors.deepOrange, size: 24),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    '$correctMixes / $totalAttempts',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 20,
-                                      color: Colors.deepOrange,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        // Emotion bubble
-                        ScaleTransition(
-                          scale: Tween(begin: 0.8, end: 1.2).animate(
-                            CurvedAnimation(
-                                parent: _emotionAnim,
-                                curve: Curves.elasticOut),
-                          ),
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.1),
-                                    blurRadius: 8),
-                              ],
+                              color: const Color(0xFFF97316),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
-                              _emotionEmoji(currentEmotion),
-                              style: const TextStyle(fontSize: 30),
+                              'LVL ${widget.startLevel + 1}',
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white),
                             ),
                           ),
-                        ),
-                        // Pause button
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.1),
-                                  blurRadius: 8),
-                            ],
+                          const SizedBox(width: 10),
+                          const Icon(Icons.auto_fix_high, color: Color(0xFFF97316), size: 20),
+                          const SizedBox(width: 4),
+                          Text(
+                            '$correctMixes / $totalAttempts',
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.white),
                           ),
-                          child: IconButton(
-                            icon: const Icon(Icons.pause_rounded, size: 30),
-                            color: Colors.deepOrange,
-                            onPressed: _pauseGame,
+                          const Spacer(),
+                          ScaleTransition(
+                            scale: Tween(begin: 0.8, end: 1.2).animate(
+                              CurvedAnimation(parent: _emotionAnim, curve: Curves.elasticOut),
+                            ),
+                            child: Text(_emotionEmoji(currentEmotion), style: const TextStyle(fontSize: 24)),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // ── Progress bar ──────────────────────────────────────────
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Container(
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(9),
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 6),
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: _pauseGame,
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.15),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.pause_rounded, color: Colors.white, size: 20),
+                            ),
+                          ),
                         ],
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(9),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          backgroundColor: Colors.transparent,
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                              Color(0xFFFF7043)),
-                          minHeight: 18,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  // Thin gradient progress bar
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Container(
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: progress.clamp(0.0, 1.0),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFFB923C)]),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-
-                  // ── Target result ─────────────────────────────────────────
+                  const SizedBox(height: 16),
+                  // Target result with glow
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 28, vertical: 18),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(28),
+                      color: Colors.white.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: _challenge.resultColor.withValues(alpha: isWhiteResult ? 0.40 : 0.55),
+                        width: 1.5,
+                      ),
                       boxShadow: [
                         BoxShadow(
-                          color: _challenge.resultColor.withValues(alpha: 0.35),
+                          color: _challenge.resultColor.withValues(alpha: isWhiteResult ? 0.10 : 0.28),
                           blurRadius: 20,
-                          offset: const Offset(0, 8),
+                          spreadRadius: 2,
                         ),
                       ],
                     ),
@@ -670,47 +660,35 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 70,
-                          height: 70,
+                          width: 64,
+                          height: 64,
                           decoration: BoxDecoration(
                             color: _challenge.resultColor,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: isWhiteResult
-                                  ? Colors.grey.shade300
-                                  : Colors.white,
-                              width: 4,
+                              color: isWhiteResult ? Colors.white38 : Colors.white.withValues(alpha: 0.30),
+                              width: 3,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    _challenge.resultColor.withValues(alpha: 0.45),
-                                blurRadius: 14,
-                                offset: const Offset(0, 4),
+                                color: _challenge.resultColor.withValues(alpha: isWhiteResult ? 0.20 : 0.50),
+                                blurRadius: 16,
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 18),
+                        const SizedBox(width: 16),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Mix to make:',
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: Colors.grey,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
+                            Text('Mix to make:', style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.55))),
                             Text(
                               _challenge.resultName,
                               style: TextStyle(
-                                fontSize: 28,
+                                fontSize: 26,
                                 fontWeight: FontWeight.bold,
-                                color: isWhiteResult
-                                    ? Colors.grey.shade600
-                                    : _challenge.resultColor,
+                                color: isWhiteResult ? Colors.white70 : _challenge.resultColor,
+                                shadows: isWhiteResult ? null : [Shadow(color: _challenge.resultColor.withValues(alpha: 0.50), blurRadius: 8)],
                               ),
                             ),
                           ],
@@ -718,43 +696,22 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
                       ],
                     ),
                   ),
-                  const SizedBox(height: 14),
-
-                  // ── Instruction ───────────────────────────────────────────
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 22, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.88),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('🖌️', style: TextStyle(fontSize: 24)),
-                        const SizedBox(width: 10),
-                        Text(
-                          'Pick $needed paints to mix!',
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.deepOrange,
-                          ),
-                        ),
-                      ],
-                    ),
+                  const SizedBox(height: 12),
+                  // Instruction
+                  Text(
+                    '🖌️  Pick $needed paints to mix!',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.85)),
                   ),
-                  const SizedBox(height: 14),
-
-                  // ── Paint options ─────────────────────────────────────────
+                  const SizedBox(height: 12),
+                  // Paint options
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: GridView.count(
                         crossAxisCount: 2,
-                        mainAxisSpacing: 16,
-                        crossAxisSpacing: 16,
-                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 14,
+                        crossAxisSpacing: 14,
+                        physics: const BouncingScrollPhysics(),
                         children: _options.map((paint) {
                           return _PaintBlob(
                             option: paint,
@@ -769,7 +726,7 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
                 ],
               ),
 
-              // ── Success / Error overlay ───────────────────────────────────
+              // Success / Error overlay
               if (_showSuccess || _showError) _feedbackOverlay(),
             ],
           ),
@@ -897,151 +854,88 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
   Widget _endScreen() {
     final stars = _starCount();
     final acc = totalAttempts == 0 ? 0.0 : correctMixes / totalAttempts;
-    final msg = acc > 0.8
-        ? 'Master Mixer! 🎉'
-        : acc > 0.5
-            ? 'Nice Mix! 👏'
-            : 'Keep Mixing! 💪';
+    final msg = acc > 0.8 ? 'Master Mixer! 🎉' : acc > 0.5 ? 'Nice Mix! 👏' : 'Keep Mixing! 💪';
+    final pct = (acc * 100).toStringAsFixed(0);
 
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.yellow.shade200,
-              Colors.orange.shade200,
-              Colors.deepOrange.shade200,
-            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF2D1A0A), Color(0xFF1A0F05), Color(0xFF0F0800)],
           ),
         ),
         child: SafeArea(
-          child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(32),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.orange.withValues(alpha: 0.3),
-                        blurRadius: 20,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        msg,
-                        style: TextStyle(
-                          fontSize: 34,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.deepOrange.shade700,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          stars,
-                          (_) => const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 4),
-                            child: Icon(Icons.star,
-                                color: Colors.amber, size: 50),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 24, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.shade50,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.auto_fix_high,
-                                color: Colors.deepOrange, size: 32),
-                            const SizedBox(width: 12),
-                            Text(
-                              '$correctMixes / $totalAttempts',
-                              style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.deepOrange.shade700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 50),
-                GestureDetector(
-                  onTap: _startGame,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 40, vertical: 20),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.deepOrange.shade400,
-                          Colors.orange.shade400
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(35),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.deepOrange.withValues(alpha: 0.5),
-                          blurRadius: 15,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: const Text(
-                      '🔄 Mix Again',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
+                const Text('🐻🥳', style: TextStyle(fontSize: 56)),
+                const SizedBox(height: 12),
+                Text(msg,
+                    style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
+                    textAlign: TextAlign.center),
                 const SizedBox(height: 20),
-                GestureDetector(
-                  onTap: () => Navigator.pop(context, stars),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 40, vertical: 20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(35),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 15,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(3, (i) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Icon(
+                      i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                      color: i < stars ? Colors.amber : Colors.white24,
+                      size: 52,
                     ),
-                    child: Text(
-                      '🗺️ Back to Map',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.deepOrange.shade700,
+                  )),
+                ),
+                const SizedBox(height: 24),
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(child: _statCell('$pct%', 'Accuracy', const Color(0xFFF97316))),
+                      Container(width: 1, height: 48, color: Colors.white12),
+                      Expanded(child: _statCell('$correctMixes', 'Correct', Colors.greenAccent)),
+                      Container(width: 1, height: 48, color: Colors.white12),
+                      Expanded(child: _statCell('$totalAttempts', 'Total', Colors.white54)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 36),
+                SizedBox(
+                  width: double.infinity,
+                  child: GestureDetector(
+                    onTap: _startGame,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 56),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFC2410C)]),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [BoxShadow(color: const Color(0xFFF97316).withValues(alpha: 0.40), blurRadius: 16, offset: const Offset(0, 6))],
+                      ),
+                      child: const Center(
+                        child: Text('🔄  Mix Again', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
                       ),
                     ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context, stars),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: Colors.white.withValues(alpha: 0.35), width: 1.5),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      minimumSize: const Size(double.infinity, 56),
+                    ),
+                    child: Text('🗺️  Back to Map', style: TextStyle(fontSize: 18, color: Colors.white.withValues(alpha: 0.80))),
                   ),
                 ),
               ],
@@ -1051,6 +945,14 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
       ),
     );
   }
+
+  Widget _statCell(String value, String label, Color color) => Column(
+        children: [
+          Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
+          const SizedBox(height: 2),
+          Text(label, style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.55))),
+        ],
+      );
 
   // ── Helpers ───────────────────────────────────────────────────────────────────
   String _emotionEmoji(String e) {

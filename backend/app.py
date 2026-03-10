@@ -20,8 +20,37 @@ JWT_SECRET = os.getenv("JWT_SECRET") or "dev_secret"
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM") or "HS256"
 JWT_EXPIRE_SECONDS = int(os.getenv("JWT_EXPIRE_SECONDS") or 86400)
 
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "Admin@1234")
+
 app = Flask(__name__)
 CORS(app)
+
+
+def create_admin_token():
+  payload = {
+      "admin": True,
+      "username": ADMIN_USERNAME,
+      "exp": datetime.datetime.utcnow() + datetime.timedelta(seconds=JWT_EXPIRE_SECONDS)
+  }
+  token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+  if isinstance(token, bytes):
+      token = token.decode()
+  return token
+
+
+def admin_required(func):
+  @wraps(func)
+  def wrapper(*args, **kwargs):
+      auth = request.headers.get("Authorization", "")
+      if not auth.startswith("Bearer "):
+          return jsonify({"error": "Missing Authorization header"}), 401
+      token = auth.split(" ", 1)[1]
+      payload = decode_token(token)
+      if not payload or not payload.get("admin"):
+          return jsonify({"error": "Admin access required"}), 403
+      return func(*args, **kwargs)
+  return wrapper
 
 
 def create_token(user_doc):
@@ -253,6 +282,14 @@ def signup():
   user_doc["_id"] = res.inserted_id
   token = create_token(user_doc)
 
+  # Record signup event
+  db.auth_events.insert_one({
+      "user_id": str(res.inserted_id),
+      "username": username,
+      "action": "signup",
+      "timestamp": datetime.datetime.utcnow()
+  })
+
   return jsonify({
       "status": "ok",
       "token": token,
@@ -286,6 +323,15 @@ def login():
       return jsonify({"error": "invalid credentials"}), 401
 
   token = create_token(u)
+
+  # Record login event
+  db.auth_events.insert_one({
+      "user_id": str(u["_id"]),
+      "username": u["username"],
+      "action": "login",
+      "timestamp": datetime.datetime.utcnow()
+  })
+
   return jsonify({
       "status": "ok",
       "token": token,
@@ -606,6 +652,107 @@ def handwriting_predict():
   except Exception as e:
       print("Prediction error:", e)
       return jsonify({"error": "prediction_failed"}), 500
+
+
+# ===== ADMIN =====
+
+@app.route("/api/admin/login", methods=["POST"])
+def admin_login():
+  data = request.json or {}
+  username = data.get("username", "").strip()
+  password = data.get("password", "")
+  if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+      token = create_admin_token()
+      return jsonify({"status": "ok", "token": token}), 200
+  return jsonify({"error": "Invalid admin credentials"}), 401
+
+
+@app.route("/api/admin/stats", methods=["GET"])
+@admin_required
+def admin_stats():
+  db = get_db()
+  now = datetime.datetime.utcnow()
+  today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+  week_start = today_start - datetime.timedelta(days=7)
+
+  total_users = db.users.count_documents({})
+  signups_today = db.users.count_documents({"created_at": {"$gte": today_start}})
+  signups_this_week = db.users.count_documents({"created_at": {"$gte": week_start}})
+
+  total_logins = db.auth_events.count_documents({"action": "login"})
+  logins_today = db.auth_events.count_documents({"action": "login", "timestamp": {"$gte": today_start}})
+  logins_this_week = db.auth_events.count_documents({"action": "login", "timestamp": {"$gte": week_start}})
+
+  total_game_sessions = db.scores.count_documents({})
+  active_today = len(db.scores.distinct("user_id", {"timestamp": {"$gte": today_start}}))
+
+  # Game breakdown
+  game_pipeline = [
+      {"$group": {"_id": "$game", "count": {"$sum": 1}, "avg_score": {"$avg": "$score"}}},
+      {"$sort": {"count": -1}}
+  ]
+  game_stats = []
+  for g in db.scores.aggregate(game_pipeline):
+      game_stats.append({
+          "game": g["_id"],
+          "sessions": g["count"],
+          "avg_score": round(g.get("avg_score") or 0, 1)
+      })
+
+  return jsonify({
+      "total_users": total_users,
+      "signups_today": signups_today,
+      "signups_this_week": signups_this_week,
+      "total_logins": total_logins,
+      "logins_today": logins_today,
+      "logins_this_week": logins_this_week,
+      "total_game_sessions": total_game_sessions,
+      "active_users_today": active_today,
+      "game_stats": game_stats,
+  }), 200
+
+
+@app.route("/api/admin/users", methods=["GET"])
+@admin_required
+def admin_users():
+  db = get_db()
+  users = []
+  for u in db.users.find({}, {"password_hash": 0}).sort("created_at", -1):
+      uid = str(u["_id"])
+      last_login_doc = db.auth_events.find_one(
+          {"user_id": uid, "action": "login"},
+          sort=[("timestamp", -1)]
+      )
+      last_login = last_login_doc["timestamp"].isoformat() if last_login_doc else None
+      session_count = db.scores.count_documents({"user_id": uid})
+      login_count = db.auth_events.count_documents({"user_id": uid, "action": "login"})
+      created_at = u.get("created_at")
+      users.append({
+          "user_id": uid,
+          "username": u.get("username", ""),
+          "display_name": u.get("display_name", ""),
+          "created_at": created_at.isoformat() if created_at else None,
+          "last_login": last_login,
+          "game_sessions": session_count,
+          "total_logins": login_count,
+      })
+  return jsonify({"users": users, "total": len(users)}), 200
+
+
+@app.route("/api/admin/activity", methods=["GET"])
+@admin_required
+def admin_activity():
+  db = get_db()
+  limit = min(int(request.args.get("limit", 50)), 200)
+  events = []
+  for e in db.auth_events.find({}).sort("timestamp", -1).limit(limit):
+      events.append({
+          "user_id": e.get("user_id", ""),
+          "username": e.get("username", ""),
+          "action": e.get("action", "login"),
+          "timestamp": e["timestamp"].isoformat() if "timestamp" in e else "",
+      })
+  return jsonify({"activity": events, "total": len(events)}), 200
 
 
 if __name__ == "__main__":

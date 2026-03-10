@@ -5,7 +5,7 @@ import 'auth_service.dart';
 import 'bpm_manager.dart';
 
 class ApiService {
-  static const String baseUrl = "http://10.255.213.127:5000/api";
+  static const String baseUrl = "http://10.15.137.46:5000/api";
 
   static Future<Map<String, String>> _authHeaders() async {
     final token = await AuthService.getToken();
