@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../dyslexia_app/services/language_notifier.dart';
+import '../dyslexia_app/services/app_translations.dart';
 import '../services/auth_service.dart';
 import '../services/assessment_service.dart';
 import 'comprehensive_dashboard_screen.dart';
@@ -49,7 +52,10 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
     );
     _fadeAnim = CurvedAnimation(parent: _fadeController, curve: Curves.easeOut);
     _fadeController.forward();
+    LanguageNotifier.instance.addListener(_onLangChanged);
   }
+
+  void _onLangChanged() { if (mounted) setState(() {}); }
 
   Future<void> _loadUser() async {
     final u = await AuthService.getUser();
@@ -76,25 +82,23 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
   void dispose() {
     _timer.cancel();
     _fadeController.dispose();
+    LanguageNotifier.instance.removeListener(_onLangChanged);
     super.dispose();
   }
 
   String _greeting() {
     final h = _currentTime.hour;
-    if (h < 12) return 'Good morning';
-    if (h < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (h < 12) return AppTranslations.t('good_morning');
+    if (h < 17) return AppTranslations.t('good_afternoon');
+    return AppTranslations.t('good_evening');
   }
 
   String _formatDateTime() {
-    const months = [
-      'Jan','Feb','Mar','Apr','May','Jun',
-      'Jul','Aug','Sep','Oct','Nov','Dec',
-    ];
+    final months = AppTranslations.t('months').split(',');
     final m = months[_currentTime.month - 1];
     final d = _currentTime.day;
     int h = _currentTime.hour;
-    final ampm = h >= 12 ? 'PM' : 'AM';
+    final ampm = h >= 12 ? AppTranslations.t('pm') : AppTranslations.t('am');
     h = h % 12;
     if (h == 0) h = 12;
     final min = _currentTime.minute.toString().padLeft(2, '0');
@@ -135,7 +139,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
                 const SizedBox(height: 28),
                 _buildAssessmentSection(),
                 const SizedBox(height: 28),
-                _sectionTitle("Today's Progress"),
+                _sectionTitle(AppTranslations.t('todays_progress')),
                 const SizedBox(height: 14),
                 _buildDailySummary(),
               ],
@@ -159,10 +163,10 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _sectionTitle('Discover Your Learning Profile'),
+        _sectionTitle(AppTranslations.t('discover_profile')),
         const SizedBox(height: 6),
-        const Text(
-          'Complete 2 quick assessment games so we can personalise your training.',
+        Text(
+          AppTranslations.t('assessment_desc'),
           style: TextStyle(fontSize: 13, color: _kTextMid, height: 1.4),
         ),
         const SizedBox(height: 16),
@@ -173,16 +177,16 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
             children: [
               Expanded(child: _assessmentGameCard(
                 number: '1',
-                title: 'Colour &\nMemory',
-                subtitle: '6 quick questions',
+                title: AppTranslations.t('colour_memory_card'),
+                subtitle: AppTranslations.t('quick_questions'),
                 icon: Icons.palette_rounded,
                 colors: const [Color(0xFF5C35D4), Color(0xFF7C5CE6)],
               )),
               const SizedBox(width: 12),
               Expanded(child: _assessmentGameCard(
                 number: '2',
-                title: 'Reading &\nMotor',
-                subtitle: '6 quick questions',
+                title: AppTranslations.t('reading_motor_card'),
+                subtitle: AppTranslations.t('quick_questions'),
                 icon: Icons.menu_book_rounded,
                 colors: const [Color(0xFF00695C), Color(0xFF26A69A)],
               )),
@@ -209,8 +213,8 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
             },
             icon: const Icon(Icons.play_arrow_rounded,
                 color: Colors.white, size: 20),
-            label: const Text(
-              'Start Assessment',
+            label: Text(
+              AppTranslations.t('start_assessment'),
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 15,
@@ -258,7 +262,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              'Game $number',
+              '${AppTranslations.t('game_number_prefix')} $number',
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 9,
@@ -308,7 +312,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _sectionTitle('Your Learning Profile'),
+        _sectionTitle(AppTranslations.t('your_learning_profile')),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(18),
@@ -344,7 +348,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Focus Area: $label',
+                      '${AppTranslations.t('focus_area')} $label',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 15,
@@ -364,8 +368,8 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Text(
-                        'Redo',
+                      child: Text(
+                        AppTranslations.t('redo'),
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 11,
@@ -395,12 +399,12 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
                     color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Go to personalised Games',
-                        style: TextStyle(
+                        AppTranslations.t('go_to_games'),
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -417,6 +421,51 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
           ),
         ),
       ],
+    );
+  }
+
+  // ─── Language toggle ─────────────────────────────────────────────────────
+
+  Widget _buildLanguageToggle(String lang) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _flagOption(lang, 'en', '🇬🇧'),
+          _flagOption(lang, 'si', '🇱🇰'),
+        ],
+      ),
+    );
+  }
+
+  Widget _flagOption(String currentLang, String target, String flag) {
+    final isActive = currentLang == target;
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        LanguageNotifier.instance.setLanguage(target);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        width: 28,
+        height: 26,
+        decoration: BoxDecoration(
+          color: isActive ? Colors.white.withValues(alpha: 0.90) : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: isActive
+              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 3)]
+              : [],
+        ),
+        child: Center(
+          child: Text(flag, style: const TextStyle(fontSize: 15)),
+        ),
+      ),
     );
   }
 
@@ -470,7 +519,17 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
                       ),
                     ],
                   ),
-                  _NotificationBell(onTap: () {}),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ValueListenableBuilder<String>(
+                        valueListenable: LanguageNotifier.instance,
+                        builder: (_, lang, __) => _buildLanguageToggle(lang),
+                      ),
+                      const SizedBox(width: 8),
+                      _NotificationBell(onTap: () {}),
+                    ],
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -531,8 +590,8 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
         _StatCard(
           icon: Icons.local_fire_department_rounded,
           value: '3',
-          unit: ' days',
-          label: 'Streak',
+          unit: AppTranslations.t('days_unit'),
+          label: AppTranslations.t('streak_label'),
           color: const Color(0xFFFF6B35),
           bgColor: const Color(0xFFFFF0EB),
         ),
@@ -540,8 +599,8 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
         _StatCard(
           icon: Icons.star_rounded,
           value: '1,250',
-          unit: ' pts',
-          label: 'Score',
+          unit: AppTranslations.t('pts_unit'),
+          label: AppTranslations.t('score_label'),
           color: const Color(0xFFFFAB00),
           bgColor: const Color(0xFFFFFDE7),
         ),
@@ -550,7 +609,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
           icon: Icons.task_alt_rounded,
           value: '80',
           unit: '%',
-          label: 'Daily',
+          label: AppTranslations.t('daily_label'),
           color: const Color(0xFF43A047),
           bgColor: const Color(0xFFEDF7ED),
         ),
@@ -592,7 +651,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
         children: [
           _ProgressRow(
             icon: Icons.timer_rounded,
-            label: 'Time trained today',
+            label: AppTranslations.t('time_trained'),
             value: '25 min',
             progress: 0.6,
             color: const Color(0xFF42A5F5),
@@ -600,7 +659,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
           const SizedBox(height: 18),
           _ProgressRow(
             icon: Icons.emoji_events_rounded,
-            label: 'Best session score',
+            label: AppTranslations.t('best_session'),
             value: '120 pts',
             progress: 0.75,
             color: const Color(0xFFFFA726),
@@ -608,7 +667,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
           const SizedBox(height: 18),
           _ProgressRow(
             icon: Icons.military_tech_rounded,
-            label: 'Achievements',
+            label: AppTranslations.t('achievements'),
             value: '2 unlocked',
             progress: 0.4,
             color: const Color(0xFFAB47BC),
@@ -621,11 +680,11 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
   // ─── Bottom nav ───────────────────────────────────────────────────────────
 
   Widget _buildBottomNav() {
-    const items = [
-      _NavItem(icon: Icons.home_rounded, label: 'Home'),
-      _NavItem(icon: Icons.videogame_asset_rounded, label: 'Games'),
-      _NavItem(icon: Icons.bar_chart_rounded, label: 'Progress'),
-      _NavItem(icon: Icons.person_rounded, label: 'Profile'),
+    final items = [
+      _NavItem(icon: Icons.home_rounded, label: AppTranslations.t('nav_home')),
+      _NavItem(icon: Icons.videogame_asset_rounded, label: AppTranslations.t('nav_games')),
+      _NavItem(icon: Icons.bar_chart_rounded, label: AppTranslations.t('nav_progress')),
+      _NavItem(icon: Icons.person_rounded, label: AppTranslations.t('nav_profile')),
     ];
 
     return Container(

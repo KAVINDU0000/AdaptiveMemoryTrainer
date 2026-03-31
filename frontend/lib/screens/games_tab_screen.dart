@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../dyslexia_app/services/language_notifier.dart';
+import '../dyslexia_app/services/app_translations.dart';
 import 'home_screen.dart';
 import '../dyslexia_app/screens/colour coordination_home_screen.dart' as dyslexia_home;
 import '../colour_identification_app/main.dart' as colour_id;
@@ -22,7 +24,7 @@ class _Game {
   final String tag;
   final VoidCallback onTap;
 
-  const _Game({
+  _Game({
     required this.id,
     required this.title,
     required this.description,
@@ -45,6 +47,20 @@ class GamesTabScreen extends StatefulWidget {
 
 class _GamesTabScreenState extends State<GamesTabScreen> {
   List<_Game> _orderedGames = [];
+
+  @override
+  void initState() {
+    super.initState();
+    LanguageNotifier.instance.addListener(_onLangChanged);
+  }
+
+  void _onLangChanged() { if (mounted) setState(() {}); }
+
+  @override
+  void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -81,11 +97,11 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
     return [
       _Game(
         id: 'memory',
-        title: 'Short-Term Memory',
-        description: 'Adaptive memory challenges to boost recall.',
+        title: AppTranslations.t('game_memory_title'),
+        description: AppTranslations.t('game_memory_desc'),
         icon: Icons.psychology_rounded,
         gradient: const [Color(0xFFD63384), Color(0xFFEC407A)],
-        tag: 'Memory',
+        tag: AppTranslations.t('game_memory_tag'),
         onTap: () => Navigator.push(
           ctx,
           MaterialPageRoute(builder: (_) => const HomeScreen()),
@@ -93,11 +109,11 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
       ),
       _Game(
         id: 'reading',
-        title: 'Reading Trainer',
-        description: 'Improve reading speed and vocabulary.',
+        title: AppTranslations.t('game_reading_title'),
+        description: AppTranslations.t('game_reading_desc'),
         icon: Icons.menu_book_rounded,
         gradient: const [Color(0xFF00897B), Color(0xFF26A69A)],
-        tag: 'Literacy',
+        tag: AppTranslations.t('game_reading_tag'),
         onTap: () => Navigator.push(
           ctx,
           MaterialPageRoute(builder: (_) => const dyslexia_home.HomeScreen()),
@@ -105,11 +121,11 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
       ),
       _Game(
         id: 'motor',
-        title: 'Motor & Literacy',
-        description: 'Improve writing and movement skills.',
+        title: AppTranslations.t('game_motor_title'),
+        description: AppTranslations.t('game_motor_desc'),
         icon: Icons.edit_rounded,
         gradient: const [Color(0xFFE65100), Color(0xFFFB8C00)],
-        tag: 'Motor',
+        tag: AppTranslations.t('game_motor_tag'),
         onTap: () => Navigator.push(
           ctx,
           MaterialPageRoute(
@@ -120,11 +136,11 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
       ),
       _Game(
         id: 'colour',
-        title: 'Colour Coordination',
-        description: 'Sharpen colour recognition skills.',
+        title: AppTranslations.t('game_colour_title'),
+        description: AppTranslations.t('game_colour_desc'),
         icon: Icons.palette_rounded,
         gradient: const [Color(0xFF5E35B1), Color(0xFF7E57C2)],
-        tag: 'Vision',
+        tag: AppTranslations.t('game_colour_tag'),
         onTap: () => Navigator.push(
           ctx,
           MaterialPageRoute(builder: (_) => const colour_id.HomePage()),
@@ -190,8 +206,8 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
-                    'YOUR GAMES',
+                  Text(
+                    AppTranslations.t('your_games_header'),
                     style: TextStyle(
                       color: Color(0xFFD1C4E9),
                       fontSize: 11,
@@ -202,8 +218,8 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Training Games',
+              Text(
+                AppTranslations.t('training_games'),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 26,
@@ -213,8 +229,8 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
               const SizedBox(height: 4),
               Text(
                 widget.disability != null
-                    ? 'Personalized for your learning profile'
-                    : 'Complete the assessment to personalize',
+                    ? AppTranslations.t('personalized_subtitle')
+                    : AppTranslations.t('assessment_subtitle'),
                 style: const TextStyle(
                   color: Color(0xFFCBB8FF),
                   fontSize: 13,
@@ -276,7 +292,7 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Focus Area: $label',
+                  '${AppTranslations.t('focus_area')} $label',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14,
@@ -305,8 +321,8 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
   Widget _buildGamesTitle() {
     return Row(
       children: [
-        const Text(
-          'Game Order',
+        Text(
+          AppTranslations.t('game_order'),
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.bold,
@@ -326,8 +342,8 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
                 color: _kPrimary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Text(
-                'Take Assessment',
+              child: Text(
+                AppTranslations.t('take_assessment'),
                 style: TextStyle(
                   color: _kPrimary,
                   fontSize: 12,
@@ -341,7 +357,12 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
   }
 
   List<Widget> _buildGameCards() {
-    const rankLabels = ['1st Game', '2nd Game', '3rd Game', '4th Game'];
+    final rankLabels = [
+      AppTranslations.t('rank_1'),
+      AppTranslations.t('rank_2'),
+      AppTranslations.t('rank_3'),
+      AppTranslations.t('rank_4'),
+    ];
     const rankColors = [
       Color(0xFFFFAB00), // Gold
       Color(0xFF9E9E9E), // Silver
@@ -446,7 +467,7 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
-                                  '★ Priority',
+                                  AppTranslations.t('priority_badge'),
                                   style: TextStyle(
                                     color: rankColors[0],
                                     fontSize: 10,
@@ -492,11 +513,11 @@ class _GamesTabScreenState extends State<GamesTabScreen> {
                                 gradient: LinearGradient(colors: g.gradient),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    'Play',
+                                    AppTranslations.t('play_btn'),
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 11,

@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 
 import '../services/emotion_service.dart';
 import '../services/sticker_service.dart';
+import '../../dyslexia_app/services/app_translations.dart';
+import '../../dyslexia_app/services/language_notifier.dart';
 
 enum GameState { intro, playing, paused, finished }
 
@@ -114,6 +116,7 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
   @override
   void initState() {
     super.initState();
+    LanguageNotifier.instance.addListener(_onLangChanged);
     currentDifficulty = widget.startDifficulty;
     _emotionAnim = AnimationController(
       vsync: this,
@@ -121,6 +124,8 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
     );
     _initCamera();
   }
+
+  void _onLangChanged() { if (mounted) setState(() {}); }
 
   // ---------------- CAMERA INIT ----------------
   Future<void> _initCamera() async {
@@ -345,13 +350,13 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
                             ),
                             child: Column(
                               children: [
-                                const Text(
-                                  'Colour Sorting',
-                                  style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.5),
+                                Text(
+                                  AppTranslations.t('colour_sorting_title'),
+                                  style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.5),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Sort items into the right buckets!',
+                                  AppTranslations.t('colour_sorting_tap'),
                                   style: TextStyle(fontSize: 16, color: Colors.white.withValues(alpha: 0.70), fontWeight: FontWeight.w500),
                                 ),
                               ],
@@ -380,7 +385,7 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'Hi! I\'m Beary! Let\'s sort colours together! 🌟',
+                                AppTranslations.t('colour_beary_sort'),
                                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.90)),
                               ),
                             ),
@@ -404,15 +409,15 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('How to play', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.90))),
+                                Text(AppTranslations.t('colour_how_to_play'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.90))),
                                 const SizedBox(height: 14),
-                                _introStep(1, const Color(0xFF22C55E), 'Each item has a colour dot'),
+                                _introStep(1, const Color(0xFF22C55E), AppTranslations.t('colour_sort_step1')),
                                 const SizedBox(height: 10),
-                                _introStep(2, const Color(0xFF22C55E), 'Tap a bucket to open it'),
+                                _introStep(2, const Color(0xFF22C55E), AppTranslations.t('colour_sort_step2')),
                                 const SizedBox(height: 10),
-                                _introStep(3, const Color(0xFF22C55E), 'Pick the item matching the bucket colour'),
+                                _introStep(3, const Color(0xFF22C55E), AppTranslations.t('colour_sort_step3')),
                                 const SizedBox(height: 10),
-                                _introStep(4, const Color(0xFF22C55E), 'Sort them all correctly for stars!'),
+                                _introStep(4, const Color(0xFF22C55E), AppTranslations.t('colour_sort_step4')),
                               ],
                             ),
                           ),
@@ -431,12 +436,12 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
                               borderRadius: BorderRadius.circular(20),
                               boxShadow: [BoxShadow(color: const Color(0xFF22C55E).withValues(alpha: 0.50), blurRadius: 20, offset: const Offset(0, 8))],
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
-                                SizedBox(width: 10),
-                                Text('START GAME', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1)),
+                                const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
+                                const SizedBox(width: 10),
+                                Text(AppTranslations.t('colour_start_game'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1)),
                               ],
                             ),
                           ),
@@ -751,7 +756,7 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
   Widget _end() {
     final accuracy = _cumulativeTotal == 0 ? 0.0 : _cumulativeCorrect / _cumulativeTotal;
     final stars = accuracy > 0.8 ? 3 : accuracy > 0.5 ? 2 : 1;
-    final encouragement = accuracy > 0.8 ? 'Excellent! 🎉' : accuracy > 0.5 ? 'Good Work! 👏' : 'Nice Try! 💪';
+    final encouragement = accuracy > 0.8 ? AppTranslations.t('colour_excellent') : accuracy > 0.5 ? AppTranslations.t('colour_good_work') : AppTranslations.t('colour_nice_try');
     final pct = (accuracy * 100).toStringAsFixed(0);
 
     return Scaffold(
@@ -796,11 +801,11 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
                   ),
                   child: Row(
                     children: [
-                      Expanded(child: _statCell('$pct%', 'Accuracy', const Color(0xFF22C55E))),
+                      Expanded(child: _statCell('$pct%', AppTranslations.t('colour_accuracy'), const Color(0xFF22C55E))),
                       Container(width: 1, height: 48, color: Colors.white12),
-                      Expanded(child: _statCell('$_cumulativeCorrect', 'Correct', Colors.greenAccent)),
+                      Expanded(child: _statCell('$_cumulativeCorrect', AppTranslations.t('colour_correct'), Colors.greenAccent)),
                       Container(width: 1, height: 48, color: Colors.white12),
-                      Expanded(child: _statCell('$_cumulativeTotal', 'Total', Colors.white54)),
+                      Expanded(child: _statCell('$_cumulativeTotal', AppTranslations.t('colour_total'), Colors.white54)),
                     ],
                   ),
                 ),
@@ -816,8 +821,8 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [BoxShadow(color: const Color(0xFF22C55E).withValues(alpha: 0.40), blurRadius: 16, offset: const Offset(0, 6))],
                       ),
-                      child: const Center(
-                        child: Text('🔄  Play Again', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                      child: Center(
+                        child: Text('🔄  ${AppTranslations.t('colour_play_again')}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
                       ),
                     ),
                   ),
@@ -832,7 +837,7 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       minimumSize: const Size(double.infinity, 56),
                     ),
-                    child: Text('🗺️  Back to Map', style: TextStyle(fontSize: 18, color: Colors.white.withValues(alpha: 0.80))),
+                    child: Text('🗺️  ${AppTranslations.t('colour_back_to_map')}', style: TextStyle(fontSize: 18, color: Colors.white.withValues(alpha: 0.80))),
                   ),
                 ),
               ],
@@ -930,6 +935,7 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
 
   @override
   void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
     _emotionAnim.dispose();
     _cameraController?.dispose();
     _emotionTimer?.cancel();

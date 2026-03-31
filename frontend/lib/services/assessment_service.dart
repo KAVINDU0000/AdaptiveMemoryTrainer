@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import '../dyslexia_app/services/app_translations.dart';
 
 /// Persists disability assessment results and determines the patient's
 /// primary area of weakness to personalize game ordering.
@@ -72,31 +73,21 @@ class AssessmentService {
   /// Human-readable label for a disability key.
   static String disabilityLabel(String key) {
     switch (key) {
-      case 'memory':
-        return 'Short-Term Memory';
-      case 'reading':
-        return 'Reading / Dyslexia';
-      case 'motor':
-        return 'Motor Coordination';
-      case 'colour':
-        return 'Colour Identification';
-      default:
-        return 'General Learning';
+      case 'memory':  return AppTranslations.t('disability_memory');
+      case 'reading': return AppTranslations.t('disability_reading');
+      case 'motor':   return AppTranslations.t('disability_motor');
+      case 'colour':  return AppTranslations.t('disability_colour');
+      default:        return AppTranslations.t('disability_general');
     }
   }
 
   static String disabilityDescription(String key) {
     switch (key) {
-      case 'memory':
-        return 'Your memory exercises are prioritized to boost recall and retention.';
-      case 'reading':
-        return 'Your reading exercises are prioritized to improve literacy skills.';
-      case 'motor':
-        return 'Your motor exercises are prioritized to improve coordination.';
-      case 'colour':
-        return 'Your colour exercises are prioritized to sharpen visual perception.';
-      default:
-        return 'A balanced training plan has been created for you.';
+      case 'memory':  return AppTranslations.t('disability_memory_desc');
+      case 'reading': return AppTranslations.t('disability_reading_desc');
+      case 'motor':   return AppTranslations.t('disability_motor_desc');
+      case 'colour':  return AppTranslations.t('disability_colour_desc');
+      default:        return AppTranslations.t('disability_general_desc');
     }
   }
 }

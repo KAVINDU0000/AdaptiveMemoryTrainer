@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../game_progress.dart';
+import '../../dyslexia_app/services/app_translations.dart';
+import '../../dyslexia_app/services/language_notifier.dart';
 import '../screen/color_match_game_page.dart';
 import '../screen/color_sequence_game_page.dart';
 import '../screen/color_sorting_game_page.dart';
@@ -32,7 +34,16 @@ class _LevelMapPageState extends State<LevelMapPage> {
   @override
   void initState() {
     super.initState();
+    LanguageNotifier.instance.addListener(_onLangChanged);
     _loadStickers();
+  }
+
+  void _onLangChanged() { if (mounted) setState(() {}); }
+
+  @override
+  void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
+    super.dispose();
   }
 
   Future<void> _loadStickers() async {
@@ -55,10 +66,10 @@ class _LevelMapPageState extends State<LevelMapPage> {
 
   String get _gameTitle {
     switch (widget.gameType) {
-      case GameType.match:    return 'Colour Match';
-      case GameType.sequence: return 'Same Colour';
-      case GameType.sorting:  return 'Colour Sorting';
-      case GameType.mixing:   return 'Colour Mixing';
+      case GameType.match:    return AppTranslations.t('colour_match_title');
+      case GameType.sequence: return AppTranslations.t('colour_same_title');
+      case GameType.sorting:  return AppTranslations.t('colour_sorting_title');
+      case GameType.mixing:   return AppTranslations.t('colour_mixing_title');
     }
   }
 
@@ -141,14 +152,14 @@ class _LevelMapPageState extends State<LevelMapPage> {
             children: [
               const Text('🏆', style: TextStyle(fontSize: 80)),
               const SizedBox(height: 12),
-              const Text(
-                'All Levels Done!',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
+              Text(
+                AppTranslations.t('colour_all_levels_done'),
+                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 10),
               Text(
-                'You finished all 5 levels of $_gameTitle!\nYou are a superstar! 🌟',
+                '${AppTranslations.t('colour_finished_levels')} $_gameTitle!\n${AppTranslations.t('colour_superstar')}',
                 style: TextStyle(fontSize: 16, color: Colors.white.withValues(alpha: 0.75), fontWeight: FontWeight.w500),
                 textAlign: TextAlign.center,
               ),
@@ -173,8 +184,8 @@ class _LevelMapPageState extends State<LevelMapPage> {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [BoxShadow(color: colors[0].withValues(alpha: 0.40), blurRadius: 14, offset: const Offset(0, 5))],
                     ),
-                    child: const Center(
-                      child: Text('Play Again', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                    child: Center(
+                      child: Text(AppTranslations.t('colour_play_again'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                     ),
                   ),
                 ),
@@ -193,7 +204,7 @@ class _LevelMapPageState extends State<LevelMapPage> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     minimumSize: const Size(double.infinity, 52),
                   ),
-                  child: Text('Home', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colors[0])),
+                  child: Text(AppTranslations.t('colour_home'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: colors[0])),
                 ),
               ),
             ],
@@ -279,7 +290,7 @@ class _LevelMapPageState extends State<LevelMapPage> {
                             border: Border.all(color: colors[0].withValues(alpha: 0.50), width: 1),
                           ),
                           child: Text(
-                            'Pick level',
+                            AppTranslations.t('colour_pick_level'),
                             style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: colors[0]),
                           ),
                         ),
@@ -515,12 +526,12 @@ class _LevelPath extends StatelessWidget {
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: const [
-            Icon(Icons.star, color: Colors.amber, size: 22),
-            SizedBox(width: 6),
+          children: [
+            const Icon(Icons.star, color: Colors.amber, size: 22),
+            const SizedBox(width: 6),
             Text(
-              '2★ unlocks next level',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.deepPurple),
+              AppTranslations.t('colour_unlock_hint'),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.deepPurple),
             ),
           ],
         ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/progress_service.dart';
+import '../../dyslexia_app/services/app_translations.dart';
+import '../../dyslexia_app/services/language_notifier.dart';
 
 /// Reads colour-game progress directly from the local [ProgressService] cache,
 /// which is backed by SharedPreferences.  No external API call is required.
@@ -17,7 +19,16 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
   @override
   void initState() {
     super.initState();
+    LanguageNotifier.instance.addListener(_onLangChanged);
     _loadData();
+  }
+
+  void _onLangChanged() { if (mounted) setState(() {}); }
+
+  @override
+  void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
+    super.dispose();
   }
 
   Future<void> _loadData() async {
@@ -80,14 +91,14 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
         physics: const BouncingScrollPhysics(),
         slivers: [
           if (!widget.isEmbed)
-            const SliverAppBar(
+            SliverAppBar(
               title: Text(
-                'Colour Coordination Progress',
-                style: TextStyle(color: Colors.black87),
+                AppTranslations.t('colour_dash_title'),
+                style: const TextStyle(color: Colors.black87),
               ),
               backgroundColor: Colors.white,
               elevation: 0,
-              iconTheme: IconThemeData(color: Colors.black87),
+              iconTheme: const IconThemeData(color: Colors.black87),
             ),
           SliverToBoxAdapter(
             child: Padding(
@@ -95,17 +106,17 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Colour Coordination Stats',
-                    style: TextStyle(
+                  Text(
+                    AppTranslations.t('colour_dash_stats'),
+                    style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF1F2937)),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Your progress across different colour matching skills.',
-                    style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+                  Text(
+                    AppTranslations.t('colour_dash_desc'),
+                    style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
                   ),
                   const SizedBox(height: 24),
                   if (!hasAnyData)
@@ -144,18 +155,18 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
           Icon(Icons.palette_rounded,
               size: 64, color: Colors.purple.shade200),
           const SizedBox(height: 16),
-          const Text(
-            'No Data Yet',
-            style: TextStyle(
+          Text(
+            AppTranslations.t('colour_no_data'),
+            style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: Colors.black87),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Complete some colour games to see your progress here.',
+          Text(
+            AppTranslations.t('colour_no_data_desc'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black54),
+            style: const TextStyle(color: Colors.black54),
           ),
         ],
       ),
@@ -190,9 +201,9 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Overall Performance',
-            style: TextStyle(
+          Text(
+            AppTranslations.t('colour_overall'),
+            style: const TextStyle(
                 color: Colors.white70,
                 fontSize: 14,
                 fontWeight: FontWeight.w600),
@@ -202,13 +213,13 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _overviewMetric(
-                  Icons.star_rounded, '$totalStars', 'Stars'),
+                  Icons.star_rounded, '$totalStars', AppTranslations.t('colour_stars_label')),
               _overviewMetric(
-                  Icons.lock_open_rounded, '$totalCompleted', 'Levels Done'),
+                  Icons.lock_open_rounded, '$totalCompleted', AppTranslations.t('colour_levels_done')),
               _overviewMetric(
                   Icons.timeline_rounded,
                   '${overall.toStringAsFixed(0)}%',
-                  'Score'),
+                  AppTranslations.t('colour_score')),
             ],
           ),
         ],
@@ -235,10 +246,10 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
 
   Widget _buildGameGrid() {
     final gameInfo = [
-      ('match',    'Colour Match',   Icons.dashboard_customize_rounded, Colors.blue),
-      ('sequence', 'Same Colour',    Icons.search_rounded,              Colors.teal),
-      ('sorting',  'Colour Sorting', Icons.sort_rounded,                Colors.orange),
-      ('mixing',   'Colour Mixing',  Icons.color_lens_rounded,          Colors.purple),
+      ('match',    AppTranslations.t('colour_match_title'),   Icons.dashboard_customize_rounded, Colors.blue),
+      ('sequence', AppTranslations.t('colour_same_title'),    Icons.search_rounded,              Colors.teal),
+      ('sorting',  AppTranslations.t('colour_sorting_title'), Icons.sort_rounded,                Colors.orange),
+      ('mixing',   AppTranslations.t('colour_mixing_title'),  Icons.color_lens_rounded,          Colors.purple),
     ];
 
     return Column(
@@ -343,11 +354,11 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
   }
 
   Widget _buildLevelBreakdown() {
-    const games = [
-      ('match',    'Colour Match',   Color(0xFF1565C0)),
-      ('sequence', 'Same Colour',    Color(0xFF00695C)),
-      ('sorting',  'Colour Sorting', Color(0xFFE65100)),
-      ('mixing',   'Colour Mixing',  Color(0xFF6A1B9A)),
+    final games = [
+      ('match',    AppTranslations.t('colour_match_title'),   const Color(0xFF1565C0)),
+      ('sequence', AppTranslations.t('colour_same_title'),    const Color(0xFF00695C)),
+      ('sorting',  AppTranslations.t('colour_sorting_title'), const Color(0xFFE65100)),
+      ('mixing',   AppTranslations.t('colour_mixing_title'),  const Color(0xFF6A1B9A)),
     ];
 
     return Container(
@@ -363,9 +374,9 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Level-by-Level Progress',
-            style: TextStyle(
+          Text(
+            AppTranslations.t('colour_level_progress'),
+            style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF1F2937)),

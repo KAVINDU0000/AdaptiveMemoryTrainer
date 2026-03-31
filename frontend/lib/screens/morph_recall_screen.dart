@@ -1,5 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../dyslexia_app/services/app_translations.dart';
+import '../dyslexia_app/services/language_notifier.dart';
 
 class MorphRecallScreen extends StatefulWidget {
   final List<String> correctOrder;
@@ -27,6 +29,17 @@ class _MorphRecallScreenState extends State<MorphRecallScreen> {
     unique.shuffle(Random());
     pool = unique;
     slots = List<String?>.filled(widget.correctOrder.length, null);
+    LanguageNotifier.instance.addListener(_onLanguageChanged);
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    LanguageNotifier.instance.removeListener(_onLanguageChanged);
+    super.dispose();
   }
 
   bool get isComplete => slots.every((e) => e != null);
@@ -42,9 +55,9 @@ class _MorphRecallScreenState extends State<MorphRecallScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F7), // Soft, low-glare background
       appBar: AppBar(
-        title: const Text(
-          "Recall Sequence",
-          style: TextStyle(
+        title: Text(
+          AppTranslations.t('mem_recall_sequence'),
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
@@ -57,9 +70,9 @@ class _MorphRecallScreenState extends State<MorphRecallScreen> {
         actions: [
           TextButton(
             onPressed: reset,
-            child: const Text(
-              "Reset",
-              style: TextStyle(
+            child: Text(
+              AppTranslations.t('mem_reset'),
+              style: const TextStyle(
                 color: Color(0xFF2D3142),
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -118,10 +131,10 @@ class _MorphRecallScreenState extends State<MorphRecallScreen> {
                           child: const Icon(Icons.drag_indicator_rounded, size: 36, color: Colors.blueAccent),
                         ),
                         const SizedBox(width: 20),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            "Drag the shapes into the correct order!",
-                            style: TextStyle(
+                            AppTranslations.t('mem_drag_shapes'),
+                            style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w700,
                               height: 1.4,
@@ -189,11 +202,11 @@ class _MorphRecallScreenState extends State<MorphRecallScreen> {
                   const SizedBox(height: 12),
 
                   // Options
-                  const Align(
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      "Shapes to choose from:",
-                      style: TextStyle(
+                      AppTranslations.t('mem_shapes_to_choose'),
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: Color(0xFF2D3142),
@@ -245,9 +258,9 @@ class _MorphRecallScreenState extends State<MorphRecallScreen> {
                               );
                             }
                           : null,
-                      child: const Text(
-                        "Submit",
-                        style: TextStyle(
+                      child: Text(
+                        AppTranslations.t('mem_submit'),
+                        style: const TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1.2,

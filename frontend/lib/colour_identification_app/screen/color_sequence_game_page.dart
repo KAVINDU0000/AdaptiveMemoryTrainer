@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 
 import '../services/emotion_service.dart';
 import '../services/sticker_service.dart';
+import '../../dyslexia_app/services/app_translations.dart';
+import '../../dyslexia_app/services/language_notifier.dart';
 
 enum GameState { intro, playing, paused, finished }
 
@@ -123,6 +125,7 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
   @override
   void initState() {
     super.initState();
+    LanguageNotifier.instance.addListener(_onLangChanged);
     currentDifficulty = widget.startDifficulty;
     _emotionAnim = AnimationController(
       vsync: this,
@@ -130,6 +133,8 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
     );
     _initCamera();
   }
+
+  void _onLangChanged() { if (mounted) setState(() {}); }
 
   Future<void> _initCamera() async {
     if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
@@ -484,9 +489,9 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
                             ),
                             child: Column(
                               children: [
-                                const Text(
-                                  'Same Colour',
-                                  style: TextStyle(
+                                Text(
+                                  AppTranslations.t('colour_same_title'),
+                                  style: const TextStyle(
                                     fontSize: 36,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
@@ -495,7 +500,7 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Find matching colours!',
+                                  AppTranslations.t('colour_same_tap'),
                                   style: TextStyle(
                                     fontSize: 16,
                                     color: Colors.white.withValues(alpha: 0.70),
@@ -528,7 +533,7 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'Hi! I\'m Beary! I\'ll help you find colours! 🌟',
+                                AppTranslations.t('colour_beary_intro'),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -557,7 +562,7 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'How to play',
+                                  AppTranslations.t('colour_how_to_play'),
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -565,13 +570,13 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
                                   ),
                                 ),
                                 const SizedBox(height: 14),
-                                _introStep(1, const Color(0xFF3B82F6), 'Look at the colour shown at the top'),
+                                _introStep(1, const Color(0xFF3B82F6), AppTranslations.t('colour_same_step1')),
                                 const SizedBox(height: 10),
-                                _introStep(2, const Color(0xFF3B82F6), 'Find the same colour below!'),
+                                _introStep(2, const Color(0xFF3B82F6), AppTranslations.t('colour_same_step2')),
                                 const SizedBox(height: 10),
-                                _introStep(3, const Color(0xFF3B82F6), 'A new colour appears each round'),
+                                _introStep(3, const Color(0xFF3B82F6), AppTranslations.t('colour_step_new_colour')),
                                 const SizedBox(height: 10),
-                                _introStep(4, const Color(0xFF3B82F6), 'Score 80%+ to earn 3 stars'),
+                                _introStep(4, const Color(0xFF3B82F6), AppTranslations.t('colour_step_stars')),
                               ],
                             ),
                           ),
@@ -598,14 +603,14 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
                                 ),
                               ],
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
-                                SizedBox(width: 10),
+                                const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
+                                const SizedBox(width: 10),
                                 Text(
-                                  'START GAME',
-                                  style: TextStyle(
+                                  AppTranslations.t('colour_start_game'),
+                                  style: const TextStyle(
                                     fontSize: 22,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
@@ -691,10 +696,10 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
     final accuracy = roundsPlayed == 0 ? 0.0 : roundsSuccessful / roundsPlayed;
     final stars = accuracy > 0.8 ? 3 : accuracy > 0.5 ? 2 : 1;
     final encouragement = accuracy > 0.8
-        ? 'Fantastic! 🎉'
+        ? AppTranslations.t('colour_fantastic')
         : accuracy > 0.5
-            ? 'Well Done! 👏'
-            : 'Keep Going! 💪';
+            ? AppTranslations.t('colour_well_done')
+            : AppTranslations.t('colour_keep_going');
     final pct = (accuracy * 100).toStringAsFixed(0);
 
     return Scaffold(
@@ -742,11 +747,11 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
                   ),
                   child: Row(
                     children: [
-                      Expanded(child: _statCell('$pct%', 'Accuracy', const Color(0xFF3B82F6))),
+                      Expanded(child: _statCell('$pct%', AppTranslations.t('colour_accuracy'), const Color(0xFF3B82F6))),
                       Container(width: 1, height: 48, color: Colors.white12),
-                      Expanded(child: _statCell('$roundsSuccessful', 'Correct', Colors.greenAccent)),
+                      Expanded(child: _statCell('$roundsSuccessful', AppTranslations.t('colour_correct'), Colors.greenAccent)),
                       Container(width: 1, height: 48, color: Colors.white12),
-                      Expanded(child: _statCell('$roundsPlayed', 'Total', Colors.white54)),
+                      Expanded(child: _statCell('$roundsPlayed', AppTranslations.t('colour_total'), Colors.white54)),
                     ],
                   ),
                 ),
@@ -762,8 +767,8 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [BoxShadow(color: const Color(0xFF3B82F6).withValues(alpha: 0.40), blurRadius: 16, offset: const Offset(0, 6))],
                       ),
-                      child: const Center(
-                        child: Text('🔄  Play Again', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                      child: Center(
+                        child: Text('🔄  ${AppTranslations.t('colour_play_again')}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
                       ),
                     ),
                   ),
@@ -778,7 +783,7 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       minimumSize: const Size(double.infinity, 56),
                     ),
-                    child: Text('🗺️  Back to Map', style: TextStyle(fontSize: 18, color: Colors.white.withValues(alpha: 0.80))),
+                    child: Text('🗺️  ${AppTranslations.t('colour_back_to_map')}', style: TextStyle(fontSize: 18, color: Colors.white.withValues(alpha: 0.80))),
                   ),
                 ),
               ],
@@ -946,6 +951,7 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
 
   @override
   void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
     _emotionAnim.dispose();
     _cameraController?.dispose();
     _emotionTimer?.cancel();

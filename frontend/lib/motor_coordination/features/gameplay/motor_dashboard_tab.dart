@@ -2,6 +2,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:frontend/motor_coordination/services/motor_progress_service.dart';
+import '../../../dyslexia_app/services/app_translations.dart';
+import '../../../dyslexia_app/services/language_notifier.dart';
 
 class MotorDashboardTab extends StatefulWidget {
   final bool isEmbed;
@@ -18,7 +20,16 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
   @override
   void initState() {
     super.initState();
+    LanguageNotifier.instance.addListener(_onLangChanged);
     _fetchData();
+  }
+
+  void _onLangChanged() { if (mounted) setState(() {}); }
+
+  @override
+  void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
+    super.dispose();
   }
 
   Future<void> _fetchData() async {
@@ -52,10 +63,10 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
         physics: const BouncingScrollPhysics(),
         slivers: [
           if (!widget.isEmbed)
-            const SliverAppBar(
+            SliverAppBar(
               title: Text(
-                'Motor Coordination & Literacy Progress',
-                style: TextStyle(color: Colors.black87),
+                AppTranslations.t('motor_dashboard_title'),
+                style: const TextStyle(color: Colors.black87),
               ),
               backgroundColor: Colors.white,
               elevation: 0,
@@ -67,17 +78,17 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Motor Skills Stats',
-                    style: TextStyle(
+                  Text(
+                    AppTranslations.t('motor_stats_title'),
+                    style: const TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF1F2937)),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Your handwriting and coordination progress.',
-                    style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
+                  Text(
+                    AppTranslations.t('motor_stats_desc'),
+                    style: const TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
                   ),
                   const SizedBox(height: 24),
                   if (sessions == 0)
@@ -115,18 +126,18 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
         children: [
           Icon(Icons.edit_off_rounded, size: 64, color: Colors.orange.shade200),
           const SizedBox(height: 16),
-          const Text(
-            'No Sessions Yet',
-            style: TextStyle(
+          Text(
+            AppTranslations.t('motor_no_sessions'),
+            style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 color: Colors.black87),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Complete a Motor Coordination game to see your stats here.',
+          Text(
+            AppTranslations.t('motor_no_sessions_desc'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black54),
+            style: const TextStyle(color: Colors.black54),
           ),
         ],
       ),
@@ -154,9 +165,9 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Overall Performance',
-            style: TextStyle(
+          Text(
+            AppTranslations.t('motor_overall'),
+            style: const TextStyle(
                 color: Colors.white70,
                 fontSize: 14,
                 fontWeight: FontWeight.w600),
@@ -165,14 +176,9 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _overviewMetric(
-                  Icons.sports_esports_rounded, '$sessions', 'Sessions'),
-              _overviewMetric(
-                  Icons.check_circle_rounded, '$correct', 'Correct'),
-              _overviewMetric(
-                  Icons.timeline_rounded,
-                  '${accuracy.toStringAsFixed(0)}%',
-                  'Accuracy'),
+              _overviewMetric(Icons.sports_esports_rounded, '$sessions', AppTranslations.t('motor_sessions')),
+              _overviewMetric(Icons.check_circle_rounded, '$correct', AppTranslations.t('motor_correct')),
+              _overviewMetric(Icons.timeline_rounded, '${accuracy.toStringAsFixed(0)}%', AppTranslations.t('motor_accuracy')),
             ],
           ),
         ],
@@ -214,8 +220,8 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Letter Accuracy',
+              Text(
+                AppTranslations.t('motor_letter_accuracy'),
                 style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
@@ -243,13 +249,13 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
           ),
           const SizedBox(height: 12),
           Row(children: [
-            _levelBadge('Beginner',   0,  40,  accuracy),
+            _levelBadge(AppTranslations.t('motor_beginner'),   0,  40,  accuracy),
             const SizedBox(width: 8),
-            _levelBadge('Developing', 40, 70,  accuracy),
+            _levelBadge(AppTranslations.t('motor_developing'), 40, 70,  accuracy),
             const SizedBox(width: 8),
-            _levelBadge('Proficient', 70, 90,  accuracy),
+            _levelBadge(AppTranslations.t('motor_proficient'), 70, 90,  accuracy),
             const SizedBox(width: 8),
-            _levelBadge('Expert',     90, 101, accuracy),
+            _levelBadge(AppTranslations.t('motor_expert'),     90, 101, accuracy),
           ]),
         ],
       ),
@@ -290,11 +296,11 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 18, 20, 4),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
             child: Text(
-              'Recent Sessions',
-              style: TextStyle(
+              AppTranslations.t('motor_recent_sessions'),
+              style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF1F2937)),
@@ -323,12 +329,12 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
                   child: Icon(Icons.edit_rounded, color: col, size: 20),
                 ),
                 title: Text(
-                  'Session ${recent.length - i}',
+                  '${AppTranslations.t('motor_session')} ${recent.length - i}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(date != null
                     ? DateFormat('MMM dd, hh:mm a').format(date)
-                    : 'Recent'),
+                    : AppTranslations.t('motor_recent')),
                 trailing: Container(
                   padding: const EdgeInsets.symmetric(
                       horizontal: 10, vertical: 5),

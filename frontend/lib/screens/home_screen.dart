@@ -4,6 +4,8 @@ import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:frontend/screens/dashboard_screen.dart';
 import '../services/auth_service.dart';
+import '../dyslexia_app/services/language_notifier.dart';
+import '../dyslexia_app/services/app_translations.dart';
 import 'login_screen.dart';
 import 'cosmic_sequence_screen.dart';
 import 'profile_screen.dart';
@@ -29,74 +31,74 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   late final AnimationController _glowController;
   late final Animation<double> _glowAnimation;
 
-  static const _tips = [
-    'The brain can hold about 7 items in short-term memory at once.',
-    'Sleep is crucial for memory consolidation — don\'t skip rest!',
-    'Exercise improves neuroplasticity and boosts memory.',
-    'Repetition is the key to moving info into long-term memory.',
-    'Association and visualization improve recall significantly.',
-    'Music and emotion both enhance memory encoding.',
+  List<String> get _tips => [
+    AppTranslations.t('mem_tip_brain_0'),
+    AppTranslations.t('mem_tip_brain_1'),
+    AppTranslations.t('mem_tip_brain_2'),
+    AppTranslations.t('mem_tip_brain_3'),
+    AppTranslations.t('mem_tip_brain_4'),
+    AppTranslations.t('mem_tip_brain_5'),
   ];
 
-  static const _games = [
+  List<_GameData> get _games => [
     _GameData(
-      title: 'Cosmic Sequence',
-      description: 'Remember and repeat the sequence of cosmic events!',
+      title: AppTranslations.t('mem_cosmic_title'),
+      description: AppTranslations.t('mem_cosmic_desc'),
       emoji: '✨',
       bgEmoji: '🌟',
-      tag: 'SEQUENCE',
-      color: Color(0xFF7C3AED),
-      secondaryColor: Color(0xFF5B21B6),
+      tag: AppTranslations.t('mem_cosmic_tag'),
+      color: const Color(0xFF7C3AED),
+      secondaryColor: const Color(0xFF5B21B6),
       gameIndex: 0,
     ),
     _GameData(
-      title: 'Grid Memory',
-      description: 'Memorize the pattern on the grid and recreate it.',
+      title: AppTranslations.t('mem_grid_title_card'),
+      description: AppTranslations.t('mem_grid_desc_card'),
       emoji: '🎯',
       bgEmoji: '🔲',
-      tag: 'PATTERN',
-      color: Color(0xFF16A34A),
-      secondaryColor: Color(0xFF15803D),
+      tag: AppTranslations.t('mem_grid_tag_card'),
+      color: const Color(0xFF16A34A),
+      secondaryColor: const Color(0xFF15803D),
       gameIndex: 1,
     ),
     _GameData(
-      title: 'Morph Sequence',
-      description: 'Track shapes as they transform and morph over time.',
+      title: AppTranslations.t('mem_morph_title_card'),
+      description: AppTranslations.t('mem_morph_desc_card'),
       emoji: '🔄',
       bgEmoji: '🌀',
-      tag: 'VISUAL',
-      color: Color(0xFF0284C7),
-      secondaryColor: Color(0xFF0369A1),
+      tag: AppTranslations.t('mem_morph_tag_card'),
+      color: const Color(0xFF0284C7),
+      secondaryColor: const Color(0xFF0369A1),
       gameIndex: 2,
     ),
     _GameData(
-      title: 'Digit Recall',
-      description: 'Memorize and recall strings of numbers under pressure.',
+      title: AppTranslations.t('mem_digit_title_card'),
+      description: AppTranslations.t('mem_digit_desc_card'),
       emoji: '🔢',
       bgEmoji: '📊',
-      tag: 'NUMBERS',
-      color: Color(0xFFEA580C),
-      secondaryColor: Color(0xFFC2410C),
+      tag: AppTranslations.t('mem_digit_tag_card'),
+      color: const Color(0xFFEA580C),
+      secondaryColor: const Color(0xFFC2410C),
       gameIndex: 3,
     ),
     _GameData(
-      title: 'Heart Rate',
-      description: 'Monitor your heart rate throughout training sessions.',
+      title: AppTranslations.t('mem_heart_title_card'),
+      description: AppTranslations.t('mem_heart_desc_card'),
       emoji: '❤️',
       bgEmoji: '💓',
-      tag: 'HEALTH',
-      color: Color(0xFFDC2626),
-      secondaryColor: Color(0xFFB91C1C),
+      tag: AppTranslations.t('mem_heart_tag_card'),
+      color: const Color(0xFFDC2626),
+      secondaryColor: const Color(0xFFB91C1C),
       gameIndex: 4,
     ),
     _GameData(
-      title: 'Dashboard',
-      description: 'View your progress, leaderboard scores and achievements.',
+      title: AppTranslations.t('mem_dashboard_title_card'),
+      description: AppTranslations.t('mem_dashboard_desc_card'),
       emoji: '🏆',
       bgEmoji: '📈',
-      tag: 'PROGRESS',
-      color: Color(0xFF0D9488),
-      secondaryColor: Color(0xFF0F766E),
+      tag: AppTranslations.t('mem_dashboard_tag_card'),
+      color: const Color(0xFF0D9488),
+      secondaryColor: const Color(0xFF0F766E),
       gameIndex: 5,
     ),
   ];
@@ -130,6 +132,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     );
 
     _scheduleTipRotation();
+    LanguageNotifier.instance.addListener(_onLangChanged);
+  }
+
+  void _onLangChanged() {
+    if (mounted) setState(() {});
   }
 
   void _scheduleTipRotation() {
@@ -142,6 +149,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
     _floatController.dispose();
     _mascotController.dispose();
     _glowController.dispose();
@@ -204,7 +212,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 const SizedBox(height: 18),
                 _buildStatsRow(),
                 const SizedBox(height: 24),
-                _buildSectionLabel('Memory Games', '6 Activities'),
+                _buildSectionLabel(AppTranslations.t('mem_home_section'), AppTranslations.t('mem_home_activities')),
                 const SizedBox(height: 14),
               ],
             ),
@@ -266,21 +274,21 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       children: [
         const Text('🧠', style: TextStyle(fontSize: 22)),
         const SizedBox(width: 8),
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Memory Trainer',
-                style: TextStyle(
+                AppTranslations.t('mem_home_title'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
-                'Train your short-term memory',
-                style: TextStyle(color: Colors.white70, fontSize: 11),
+                AppTranslations.t('mem_home_subtitle'),
+                style: const TextStyle(color: Colors.white70, fontSize: 11),
               ),
             ],
           ),
@@ -382,14 +390,14 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                       width: 1,
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('🧠', style: TextStyle(fontSize: 11)),
-                      SizedBox(width: 5),
+                      const Text('🧠', style: TextStyle(fontSize: 11)),
+                      const SizedBox(width: 5),
                       Text(
-                        'MEMORY MASTER',
-                        style: TextStyle(
+                        AppTranslations.t('mem_home_badge_label'),
+                        style: const TextStyle(
                           color: Color(0xFFFFE066),
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -401,9 +409,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ),
                 const SizedBox(height: 10),
                 AnimatedTextKit(
+                  key: ValueKey(LanguageNotifier.instance.value),
                   animatedTexts: [
                     TypewriterAnimatedText(
-                      'Ready to train\nyour brain?',
+                      AppTranslations.t('mem_home_hero_title'),
                       textStyle: const TextStyle(
                         color: Colors.white,
                         fontSize: 22,
@@ -417,7 +426,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Each game challenges and\nsharpens your memory.',
+                  AppTranslations.t('mem_home_hero_subtitle'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.78),
                     fontSize: 13,
@@ -519,21 +528,21 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         _StatChip(
           emoji: '🎮',
           value: '6',
-          label: 'Mini Games',
+          label: AppTranslations.t('mem_stat_mini_games'),
           glowColor: const Color(0xFF7C3AED),
         ),
         const SizedBox(width: 10),
         _StatChip(
           emoji: '🧩',
-          value: 'Train',
-          label: 'Daily Goal',
+          value: AppTranslations.t('mem_stat_train_val'),
+          label: AppTranslations.t('mem_stat_daily_goal'),
           glowColor: const Color(0xFF0D9488),
         ),
         const SizedBox(width: 10),
         _StatChip(
           emoji: '🏆',
-          value: 'Best',
-          label: 'Streak',
+          value: AppTranslations.t('mem_stat_best_val'),
+          label: AppTranslations.t('mem_stat_streak'),
           glowColor: const Color(0xFFEAB308),
         ),
       ],
@@ -629,9 +638,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'DID YOU KNOW?',
-                    style: TextStyle(
+                  Text(
+                    AppTranslations.t('mem_did_you_know'),
+                    style: const TextStyle(
                       color: Color(0xFFFFE066),
                       fontSize: 9,
                       fontWeight: FontWeight.w900,
@@ -676,11 +685,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   // ── Feature Badges ─────────────────────────────────────────────────────────
 
   Widget _buildFeatureBadges() {
-    const badges = [
-      ('🧠', 'Memory\nTraining'),
-      ('🎯', 'Pattern\nRecall'),
-      ('📊', 'Progress\nTracking'),
-      ('🏆', 'Achievements'),
+    final badges = [
+      ('🧠', AppTranslations.t('mem_feat_memory')),
+      ('🎯', AppTranslations.t('mem_feat_pattern')),
+      ('📊', AppTranslations.t('mem_feat_progress')),
+      ('🏆', AppTranslations.t('mem_feat_achievements')),
     ];
     return Row(
       children: badges

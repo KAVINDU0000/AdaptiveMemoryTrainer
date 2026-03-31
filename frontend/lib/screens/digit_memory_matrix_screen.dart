@@ -9,6 +9,8 @@ import 'digit_matrix_controller.dart';
 import '../services/api_service.dart';
 import '../services/bpm_manager.dart';
 import '../services/heart_rate_service.dart';
+import '../dyslexia_app/services/app_translations.dart';
+import '../dyslexia_app/services/language_notifier.dart';
 
 class DigitMemoryMatrixScreen extends StatefulWidget {
   const DigitMemoryMatrixScreen({super.key});
@@ -46,6 +48,7 @@ class _DigitMemoryMatrixScreenState
   void initState() {
     super.initState();
     controller.startGame();
+    LanguageNotifier.instance.addListener(_onLanguageChanged);
 
     feedbackController = AnimationController(
       vsync: this,
@@ -64,6 +67,18 @@ class _DigitMemoryMatrixScreenState
     );
 
     _startMemorizeTimer();
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    LanguageNotifier.instance.removeListener(_onLanguageChanged);
+    timer?.cancel();
+    feedbackController.dispose();
+    super.dispose();
   }
 
   void _startMemorizeTimer() {
@@ -165,10 +180,10 @@ class _DigitMemoryMatrixScreenState
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text("Game Over"),
+        title: Text(AppTranslations.t('mem_game_over')),
         content: Text(
-          "Score: ${controller.score}\n"
-          "Level Reached: ${controller.level}",
+          "${AppTranslations.t('mem_score_label')}: ${controller.score}\n"
+          "${AppTranslations.t('mem_highest_level_reached')} ${controller.level}",
         ),
         actions: [
           TextButton(
@@ -179,7 +194,7 @@ class _DigitMemoryMatrixScreenState
               _startMemorizeTimer();
               setState(() {});
             },
-            child: const Text("Restart"),
+            child: Text(AppTranslations.t('mem_restart')),
           )
         ],
       ),
@@ -189,7 +204,7 @@ class _DigitMemoryMatrixScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Digit Memory Matrix")),
+      appBar: AppBar(title: Text(AppTranslations.t('mem_digit_game_title'))),
       body: Stack(
         children: [
           Column(
@@ -200,7 +215,7 @@ class _DigitMemoryMatrixScreenState
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: Text(
-                  "Level ${controller.level} | Score ${controller.score}",
+                  "${AppTranslations.t('mem_level_score')} ${controller.level} | ${AppTranslations.t('mem_score_label')} ${controller.score}",
                   style: const TextStyle(fontSize: 18),
                 ),
               ),
@@ -210,7 +225,7 @@ class _DigitMemoryMatrixScreenState
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
-                    "Draw the digit at ${controller.targetLabel}",
+                    "${AppTranslations.t('mem_draw_digit_at')} ${controller.targetLabel}",
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -430,11 +445,11 @@ class _DigitMemoryMatrixScreenState
       children: [
         ElevatedButton(
           onPressed: _clearCanvas,
-          child: const Text("Clear"),
+          child: Text(AppTranslations.t('mem_clear')),
         ),
         ElevatedButton(
           onPressed: isSubmitting ? null : _submit,
-          child: const Text("Submit"),
+          child: Text(AppTranslations.t('mem_submit')),
         ),
       ],
     );

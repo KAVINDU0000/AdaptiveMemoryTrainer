@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:go_router/go_router.dart';
+import '../../../dyslexia_app/services/app_translations.dart';
+import '../../../dyslexia_app/services/language_notifier.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -21,18 +23,19 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
   late final AnimationController _glowController;
   late final Animation<double> _glowAnimation;
 
-  static const _tips = [
-    'Regular writing practice improves hand-eye coordination.',
-    'Fine motor skills develop through consistent, focused practice.',
-    'Drawing and writing activate multiple brain regions simultaneously.',
-    'Slow, deliberate practice builds motor memory faster.',
-    'Good posture helps with control and precision when writing.',
-    'Breaking movements into small steps aids motor skill learning.',
+  List<String> get _tips => [
+    AppTranslations.t('motor_tip_0'),
+    AppTranslations.t('motor_tip_1'),
+    AppTranslations.t('motor_tip_2'),
+    AppTranslations.t('motor_tip_3'),
+    AppTranslations.t('motor_tip_4'),
+    AppTranslations.t('motor_tip_5'),
   ];
 
   @override
   void initState() {
     super.initState();
+    LanguageNotifier.instance.addListener(_onLangChanged);
 
     _floatController = AnimationController(
       vsync: this,
@@ -61,6 +64,8 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
     _scheduleTipRotation();
   }
 
+  void _onLangChanged() { if (mounted) setState(() {}); }
+
   void _scheduleTipRotation() {
     Future.delayed(const Duration(seconds: 4), () {
       if (!mounted) return;
@@ -71,6 +76,7 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
 
   @override
   void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
     _floatController.dispose();
     _mascotController.dispose();
     _glowController.dispose();
@@ -123,7 +129,7 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
                 const SizedBox(height: 18),
                 _buildStatsRow(),
                 const SizedBox(height: 24),
-                _buildSectionLabel('Writing Games', '1 Activity'),
+                _buildSectionLabel(AppTranslations.t('motor_writing_games'), AppTranslations.t('motor_activity')),
                 const SizedBox(height: 14),
               ],
             ),
@@ -182,21 +188,21 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
       children: [
         const Text('✍️', style: TextStyle(fontSize: 22)),
         const SizedBox(width: 8),
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Motor Training',
-                style: TextStyle(
+                AppTranslations.t('motor_title'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
-                'Improve your writing skills',
-                style: TextStyle(color: Colors.white70, fontSize: 11),
+                AppTranslations.t('motor_subtitle'),
+                style: const TextStyle(color: Colors.white70, fontSize: 11),
               ),
             ],
           ),
@@ -261,14 +267,14 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
                       width: 1,
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('✍️', style: TextStyle(fontSize: 11)),
-                      SizedBox(width: 5),
+                      const Text('✍️', style: TextStyle(fontSize: 11)),
+                      const SizedBox(width: 5),
                       Text(
-                        'WRITING CHAMP',
-                        style: TextStyle(
+                        AppTranslations.t('motor_champ'),
+                        style: const TextStyle(
                           color: Color(0xFFFFE066),
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -282,7 +288,7 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
                 AnimatedTextKit(
                   animatedTexts: [
                     TypewriterAnimatedText(
-                      'Ready to write\nsomething?',
+                      AppTranslations.t('motor_ready'),
                       textStyle: const TextStyle(
                         color: Colors.white,
                         fontSize: 22,
@@ -296,7 +302,7 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Practice your writing and\nimprove motor coordination.',
+                  AppTranslations.t('motor_practice_desc'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.78),
                     fontSize: 13,
@@ -398,21 +404,21 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
         _StatChip(
           emoji: '🎮',
           value: '1',
-          label: 'Writing Game',
+          label: AppTranslations.t('motor_game_card'),
           glowColor: const Color(0xFF0D9488),
         ),
         const SizedBox(width: 10),
         _StatChip(
           emoji: '🖊️',
           value: 'Draw',
-          label: 'Daily Goal',
+          label: AppTranslations.t('motor_daily_goal'),
           glowColor: const Color(0xFF059669),
         ),
         const SizedBox(width: 10),
         _StatChip(
           emoji: '🏆',
           value: 'Train',
-          label: 'Get Better',
+          label: AppTranslations.t('motor_get_better'),
           glowColor: const Color(0xFFEAB308),
         ),
       ],
@@ -476,7 +482,8 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
   // ── Tip Banner ─────────────────────────────────────────────────────────────
 
   Widget _buildTipBanner() {
-    final safeIndex = _tipIndex % _tips.length;
+    final tips = _tips;
+    final safeIndex = _tipIndex % tips.length;
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 500),
       transitionBuilder: (child, animation) => FadeTransition(
@@ -508,9 +515,9 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'DID YOU KNOW?',
-                    style: TextStyle(
+                  Text(
+                    AppTranslations.t('motor_did_you_know'),
+                    style: const TextStyle(
                       color: Color(0xFFFFE066),
                       fontSize: 9,
                       fontWeight: FontWeight.w900,
@@ -519,7 +526,7 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    _tips[safeIndex],
+                    tips[safeIndex],
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 13,
@@ -531,7 +538,7 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
             ),
             const SizedBox(width: 10),
             Column(
-              children: List.generate(_tips.length, (i) {
+              children: List.generate(tips.length, (i) {
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   margin: const EdgeInsets.symmetric(vertical: 2),
@@ -555,11 +562,11 @@ class _StartScreenState extends State<StartScreen> with TickerProviderStateMixin
   // ── Feature Badges ─────────────────────────────────────────────────────────
 
   Widget _buildFeatureBadges() {
-    const badges = [
-      ('🤖', 'AI\nChecking'),
-      ('✍️', 'Writing\nPractice'),
-      ('🎯', 'Precise\nFeedback'),
-      ('💪', 'Motor\nSkills'),
+    final badges = [
+      ('🤖', AppTranslations.t('motor_badge_ai')),
+      ('✍️', AppTranslations.t('motor_badge_writing')),
+      ('🎯', AppTranslations.t('motor_badge_feedback')),
+      ('💪', AppTranslations.t('motor_badge_skills')),
     ];
     return Row(
       children: badges
@@ -726,6 +733,7 @@ class _WriteGameCardState extends State<_WriteGameCard>
   @override
   void initState() {
     super.initState();
+    LanguageNotifier.instance.addListener(_onLangChanged);
     _pressCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 120),
@@ -736,8 +744,11 @@ class _WriteGameCardState extends State<_WriteGameCard>
     );
   }
 
+  void _onLangChanged() { if (mounted) setState(() {}); }
+
   @override
   void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
     _pressCtrl.dispose();
     super.dispose();
   }
@@ -790,7 +801,6 @@ class _WriteGameCardState extends State<_WriteGameCard>
           ),
           child: Stack(
             children: [
-              // Background decorative emoji
               Positioned(
                 right: -8,
                 bottom: -8,
@@ -807,7 +817,6 @@ class _WriteGameCardState extends State<_WriteGameCard>
                 children: [
                   Row(
                     children: [
-                      // Mascot icon
                       Container(
                         width: 64,
                         height: 64,
@@ -824,7 +833,6 @@ class _WriteGameCardState extends State<_WriteGameCard>
                         ),
                       ),
                       const SizedBox(width: 16),
-                      // Title + tag
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -849,9 +857,9 @@ class _WriteGameCardState extends State<_WriteGameCard>
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text(
-                              "Let's Write!",
-                              style: TextStyle(
+                            Text(
+                              AppTranslations.t('motor_lets_write'),
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 19,
                                 fontWeight: FontWeight.bold,
@@ -861,7 +869,6 @@ class _WriteGameCardState extends State<_WriteGameCard>
                           ],
                         ),
                       ),
-                      // Arrow button
                       Container(
                         width: 44,
                         height: 44,
@@ -891,7 +898,7 @@ class _WriteGameCardState extends State<_WriteGameCard>
                     children: [
                       Expanded(
                         child: Text(
-                          'Draw the letter or word shown on screen. AI will check your writing and give instant feedback!',
+                          AppTranslations.t('motor_instruction'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.85),
                             fontSize: 13,
@@ -913,13 +920,13 @@ class _WriteGameCardState extends State<_WriteGameCard>
                             width: 1,
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
-                            Icon(Icons.draw_rounded, color: Colors.white, size: 13),
-                            SizedBox(width: 5),
+                            const Icon(Icons.draw_rounded, color: Colors.white, size: 13),
+                            const SizedBox(width: 5),
                             Text(
-                              'AI Powered',
-                              style: TextStyle(
+                              AppTranslations.t('motor_ai_powered'),
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,

@@ -5,6 +5,7 @@ import 'package:frontend/motor_coordination/core/constants/app_colors.dart';
 import 'package:frontend/motor_coordination/core/constants/app_text_styles.dart';
 import 'package:frontend/motor_coordination/data/models/prediction_result.dart';
 import 'package:frontend/motor_coordination/features/gameplay/widgets/game_buttons.dart';
+import '../../../../dyslexia_app/services/app_translations.dart';
 
 /// Shows the result summary for the current round.
 class ResultDialog extends StatelessWidget {
@@ -101,14 +102,14 @@ class ResultDialog extends StatelessWidget {
   Widget _buildTitle() {
     if (allBlanksCorrect) {
       return Text(
-        '🎉 Well Done!',
+        AppTranslations.t('motor_well_done'),
         style: AppTextStyles.resultTitle,
       );
     }
 
     if (_hasIncorrect) {
       return Text(
-        '💪 Try Again!',
+        AppTranslations.t('motor_try_again_title'),
         style: AppTextStyles.resultTitle.copyWith(
           color: AppColors.errorRed,
         ),
@@ -117,7 +118,7 @@ class ResultDialog extends StatelessWidget {
 
     if (_hasFlipped) {
       return Text(
-        '🔄 Almost There!',
+        AppTranslations.t('motor_almost'),
         style: AppTextStyles.resultTitle.copyWith(
           color: AppColors.warningOrange,
         ),
@@ -132,7 +133,7 @@ class ResultDialog extends StatelessWidget {
       children: [
         for (int index = 0; index < results.length; index++) ...[
           _ResultLine(
-            label: results.length == 1 ? 'Letter' : 'Blank ${index + 1}',
+            label: results.length == 1 ? AppTranslations.t('motor_letter') : '${AppTranslations.t('motor_blank')} ${index + 1}',
             result: results[index],
           ),
           if (index < results.length - 1) SizedBox(height: 10.h),
@@ -173,8 +174,8 @@ class ResultDialog extends StatelessWidget {
     if (allBlanksCorrect) {
       return Text(
         results.length == 1
-            ? 'Shape: Good 👍'
-            : 'Both letters match the word 👍',
+            ? AppTranslations.t('motor_shape_good')
+            : AppTranslations.t('motor_both_match'),
         style: AppTextStyles.resultBody,
         textAlign: TextAlign.center,
       );
@@ -182,7 +183,7 @@ class ResultDialog extends StatelessWidget {
 
     if (_hasIncorrect) {
       return Text(
-        'Some letters do not match yet. Please redraw both blanks.',
+        AppTranslations.t('motor_some_no_match'),
         style: AppTextStyles.resultBody.copyWith(
           color: AppColors.errorRed,
         ),
@@ -192,7 +193,7 @@ class ResultDialog extends StatelessWidget {
 
     if (_hasFlipped) {
       return Text(
-        'One or more letters are mirrored. Try drawing them the other way.',
+        AppTranslations.t('motor_mirrored'),
         style: AppTextStyles.resultBody.copyWith(
           color: AppColors.warningOrange,
         ),
@@ -229,14 +230,14 @@ class ResultDialog extends StatelessWidget {
   Widget _buildActionButton() {
     if (allBlanksCorrect) {
       return GameButton(
-        label: isLastWord ? 'Finish' : 'Next',
+        label: isLastWord ? AppTranslations.t('motor_finish') : AppTranslations.t('motor_next'),
         width: double.infinity,
         onPressed: onNext,
       );
     }
 
     return GameButton(
-      label: 'Try Again',
+      label: AppTranslations.t('motor_try_again'),
       width: double.infinity,
       onPressed: onTryAgain,
     );

@@ -3,6 +3,8 @@ import 'morph_playback_screen.dart';
 import 'morph_recall_screen.dart';
 import '../services/api_service.dart';
 import '../services/bpm_manager.dart';
+import '../dyslexia_app/services/app_translations.dart';
+import '../dyslexia_app/services/language_notifier.dart';
 
 class MorphSequenceScreen extends StatefulWidget {
   const MorphSequenceScreen({super.key});
@@ -41,6 +43,7 @@ class _MorphSequenceScreenState extends State<MorphSequenceScreen> {
   void initState() {
     super.initState();
     _sessionStart = DateTime.now();
+    LanguageNotifier.instance.addListener(_onLanguageChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!BpmManager.instance.hasValidHrData) {
@@ -49,23 +52,33 @@ class _MorphSequenceScreenState extends State<MorphSequenceScreen> {
     });
   }
 
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    LanguageNotifier.instance.removeListener(_onLanguageChanged);
+    super.dispose();
+  }
+
   void _showHrWarning() {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         backgroundColor: const Color(0xFFFAF9F6),
-        title: const Text(
-          "No Heart Sensor?",
-          style: TextStyle(
+        title: Text(
+          AppTranslations.t('mem_no_heart_sensor'),
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
           ),
         ),
-        content: const Text(
-          "You can still play without it!\n\nWe just won't record your heart rate.",
-          style: TextStyle(
+        content: Text(
+          AppTranslations.t('mem_no_hr_warning'),
+          style: const TextStyle(
             fontSize: 18,
             height: 1.5,
             letterSpacing: 0.5,
@@ -74,9 +87,9 @@ class _MorphSequenceScreenState extends State<MorphSequenceScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              "OK",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            child: Text(
+              AppTranslations.t('mem_ok'),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -93,35 +106,34 @@ class _MorphSequenceScreenState extends State<MorphSequenceScreen> {
         context: context,
         barrierDismissible: false,
         builder: (_) => AlertDialog(
-          title: Text("Level $levelNumber Complete"),
+          title: Text("${AppTranslations.t('mem_level_score')} $levelNumber ${AppTranslations.t('mem_level_complete')}"),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                "Well done!",
-                style: TextStyle(
+              Text(
+                AppTranslations.t('mem_well_done'),
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                "You remembered $correct out of $total shapes correctly.",
+                "${AppTranslations.t('mem_you_remembered')} $correct ${AppTranslations.t('mem_out_of')} $total ${AppTranslations.t('mem_shapes_correctly')}",
                 style: const TextStyle(fontSize: 14),
               ),
               const SizedBox(height: 12),
-              const Text(
-                "The next level will be a little more challenging.\n"
-                "Take a moment and continue when you are ready.",
-                style: TextStyle(fontSize: 13, color: Colors.black54),
+              Text(
+                AppTranslations.t('mem_next_level_msg'),
+                style: const TextStyle(fontSize: 13, color: Colors.black54),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text("Continue"),
+              child: Text(AppTranslations.t('continue_btn')),
             ),
           ],
         ),
@@ -204,34 +216,33 @@ class _MorphSequenceScreenState extends State<MorphSequenceScreen> {
     context: context,
     barrierDismissible: false,
     builder: (_) => AlertDialog(
-      title: Text("Level $levelNumber Completed"),
+      title: Text("${AppTranslations.t('mem_level_score')} $levelNumber ${AppTranslations.t('mem_level_complete')}"),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Good effort!",
-            style: TextStyle(
+          Text(
+            AppTranslations.t('mem_good_effort'),
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            "You remembered $correct out of $total shapes correctly.",
+            "${AppTranslations.t('mem_you_remembered')} $correct ${AppTranslations.t('mem_out_of')} $total ${AppTranslations.t('mem_shapes_correctly')}",
           ),
           const SizedBox(height: 12),
-          const Text(
-            "This activity will now end.\n"
-            "You can try again later when you feel ready.",
-            style: TextStyle(fontSize: 13, color: Colors.black54),
+          Text(
+            AppTranslations.t('mem_activity_end_msg'),
+            style: const TextStyle(fontSize: 13, color: Colors.black54),
           ),
         ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text("Finish"),
+          child: Text(AppTranslations.t('mem_finish')),
         ),
       ],
     ),
@@ -258,15 +269,15 @@ class _MorphSequenceScreenState extends State<MorphSequenceScreen> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text("Session Complete"),
+        title: Text(AppTranslations.t('mem_session_complete')),
         content: Text(
-          "Total Score: $_totalScore\n"
-          "Highest Level Reached: $_highestLevelReached",
+          "${AppTranslations.t('mem_total_score')} $_totalScore\n"
+          "${AppTranslations.t('mem_highest_level_reached')} $_highestLevelReached",
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("OK"),
+            child: Text(AppTranslations.t('mem_ok')),
           )
         ],
       ),
@@ -278,9 +289,9 @@ class _MorphSequenceScreenState extends State<MorphSequenceScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F7), // Soft, low-glare background
       appBar: AppBar(
-        title: const Text(
-          "Morph Memory",
-          style: TextStyle(
+        title: Text(
+          AppTranslations.t('mem_morph_title'),
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
@@ -297,10 +308,10 @@ class _MorphSequenceScreenState extends State<MorphSequenceScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                "How to Play",
+              Text(
+                AppTranslations.t('mem_how_to_play'),
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.w800,
                   color: Color(0xFF2D3142),
@@ -313,17 +324,17 @@ class _MorphSequenceScreenState extends State<MorphSequenceScreen> {
               _buildStepCard(
                 icon: Icons.change_circle_rounded,
                 iconColor: Colors.blueAccent,
-                text: "1. Watch the shapes change.",
+                text: AppTranslations.t('mem_morph_step1'),
               ),
               _buildStepCard(
                 icon: Icons.visibility_rounded,
                 iconColor: Colors.purpleAccent,
-                text: "2. Remember their order.",
+                text: AppTranslations.t('mem_morph_step2'),
               ),
               _buildStepCard(
                 icon: Icons.ads_click_rounded,
                 iconColor: Colors.orangeAccent,
-                text: "3. Put them back in place!",
+                text: AppTranslations.t('mem_morph_step3'),
               ),
 
               const Spacer(),
@@ -340,9 +351,9 @@ class _MorphSequenceScreenState extends State<MorphSequenceScreen> {
                   ),
                 ),
                 onPressed: _playNextLevel,
-                child: const Text(
-                  "Start Game",
-                  style: TextStyle(
+                child: Text(
+                  AppTranslations.t('mem_start_game'),
+                  style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,

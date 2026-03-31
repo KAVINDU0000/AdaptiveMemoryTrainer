@@ -1,7 +1,7 @@
 class ApiConstants {
   ApiConstants._();
 
-  static const String baseUrl = 'http://10.15.137.248:5001';
+  static const String baseUrl = 'http://10.170.140.81:5001';
   static const String predictEndpoint = '/predict';
 
   static String get predictUrl => '$baseUrl$predictEndpoint';

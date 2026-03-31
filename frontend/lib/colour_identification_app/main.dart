@@ -5,6 +5,8 @@ import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
 import 'pages/level_map_page.dart';
 import 'services/progress_service.dart';
+import '../dyslexia_app/services/app_translations.dart';
+import '../dyslexia_app/services/language_notifier.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,54 +51,54 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   late final AnimationController _glowController;
   late final Animation<double> _glowAnimation;
 
-  static const _tips = [
-    'Colours have wavelengths — red is longest, violet is shortest!',
-    'Around 8% of men have some form of colour blindness.',
-    'Mixing red + blue makes purple, blue + yellow makes green!',
-    'The human eye can distinguish over 10 million colours.',
-    'Practice every day to sharpen your colour recognition skills.',
-    'Warm colours (red, orange) feel energetic; cool colours (blue, green) feel calm.',
+  List<String> get _tips => [
+    AppTranslations.t('colour_tip_0'),
+    AppTranslations.t('colour_tip_1'),
+    AppTranslations.t('colour_tip_2'),
+    AppTranslations.t('colour_tip_3'),
+    AppTranslations.t('colour_tip_4'),
+    AppTranslations.t('colour_tip_5'),
   ];
 
-  static const _games = [
+  List<_GameData> get _games => [
     _GameData(
-      title: 'Colour Match',
-      description: 'Tap the correct colour as fast as you can!',
+      title: AppTranslations.t('colour_match_title'),
+      description: AppTranslations.t('colour_match_desc'),
       emoji: '🎯',
       bgEmoji: '🎨',
-      tag: 'MATCHING',
-      color: Color(0xFFEF4444),
-      secondaryColor: Color(0xFFB91C1C),
+      tag: AppTranslations.t('colour_tag_matching'),
+      color: const Color(0xFFEF4444),
+      secondaryColor: const Color(0xFFB91C1C),
       gameType: GameType.match,
     ),
     _GameData(
-      title: 'Same Colour',
-      description: 'Find and match identical colours in the set.',
+      title: AppTranslations.t('colour_same_title'),
+      description: AppTranslations.t('colour_same_desc'),
       emoji: '🔍',
       bgEmoji: '🌈',
-      tag: 'FINDING',
-      color: Color(0xFF3B82F6),
-      secondaryColor: Color(0xFF1D4ED8),
+      tag: AppTranslations.t('colour_tag_finding'),
+      color: const Color(0xFF3B82F6),
+      secondaryColor: const Color(0xFF1D4ED8),
       gameType: GameType.sequence,
     ),
     _GameData(
-      title: 'Colour Sorting',
-      description: 'Sort colours into the correct buckets!',
+      title: AppTranslations.t('colour_sorting_title'),
+      description: AppTranslations.t('colour_sorting_desc'),
       emoji: '🧺',
       bgEmoji: '🪣',
-      tag: 'SORTING',
-      color: Color(0xFF22C55E),
-      secondaryColor: Color(0xFF15803D),
+      tag: AppTranslations.t('colour_tag_sorting'),
+      color: const Color(0xFF22C55E),
+      secondaryColor: const Color(0xFF15803D),
       gameType: GameType.sorting,
     ),
     _GameData(
-      title: 'Colour Mixing',
-      description: 'Mix paints together to create new colours.',
+      title: AppTranslations.t('colour_mixing_title'),
+      description: AppTranslations.t('colour_mixing_desc'),
       emoji: '🎨',
       bgEmoji: '🖌️',
-      tag: 'MIXING',
-      color: Color(0xFFF97316),
-      secondaryColor: Color(0xFFC2410C),
+      tag: AppTranslations.t('colour_tag_mixing'),
+      color: const Color(0xFFF97316),
+      secondaryColor: const Color(0xFFC2410C),
       gameType: GameType.mixing,
     ),
   ];
@@ -104,6 +106,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    LanguageNotifier.instance.addListener(_onLangChanged);
     _loadStats();
 
     _floatController = AnimationController(
@@ -133,6 +136,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _scheduleTipRotation();
   }
 
+  void _onLangChanged() { if (mounted) setState(() {}); }
+
   void _scheduleTipRotation() {
     Future.delayed(const Duration(seconds: 4), () {
       if (!mounted) return;
@@ -159,6 +164,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
     _floatController.dispose();
     _mascotController.dispose();
     _glowController.dispose();
@@ -209,7 +215,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 const SizedBox(height: 18),
                 _buildStatsRow(),
                 const SizedBox(height: 24),
-                _buildSectionLabel('Colour Games', '4 Activities'),
+                _buildSectionLabel(AppTranslations.t('colour_section_label'), AppTranslations.t('colour_section_badge')),
                 const SizedBox(height: 14),
               ],
             ),
@@ -278,18 +284,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: const Text(
-                  'Colour Coordination',
-                  style: TextStyle(
+                child: Text(
+                  AppTranslations.t('colour_app_title'),
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-              const Text(
-                'Train your colour skills',
-                style: TextStyle(color: Colors.white70, fontSize: 11),
+              Text(
+                AppTranslations.t('colour_app_subtitle'),
+                style: const TextStyle(color: Colors.white70, fontSize: 11),
               ),
             ],
           ),
@@ -354,14 +360,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       width: 1,
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('🌈', style: TextStyle(fontSize: 11)),
-                      SizedBox(width: 5),
+                      const Text('🌈', style: TextStyle(fontSize: 11)),
+                      const SizedBox(width: 5),
                       Text(
-                        'COLOUR CHAMPION',
-                        style: TextStyle(
+                        AppTranslations.t('colour_champion_badge'),
+                        style: const TextStyle(
                           color: Color(0xFFFFE066),
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
@@ -375,7 +381,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 AnimatedTextKit(
                   animatedTexts: [
                     TypewriterAnimatedText(
-                      'Ready to explore\ncolours?',
+                      AppTranslations.t('colour_hero_text'),
                       textStyle: const TextStyle(
                         color: Colors.white,
                         fontSize: 22,
@@ -389,7 +395,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Every game sharpens your\ncolour recognition skills.',
+                  AppTranslations.t('colour_hero_desc'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.78),
                     fontSize: 13,
@@ -488,13 +494,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   Widget _buildStatsRow() {
     return Row(
       children: [
-        _StatChip(emoji: '⭐', value: '$_totalStars', label: 'Stars Earned',
+        _StatChip(emoji: '⭐', value: '$_totalStars', label: AppTranslations.t('colour_stat_stars'),
             glowColor: const Color(0xFFEAB308)),
         const SizedBox(width: 10),
-        _StatChip(emoji: '🔓', value: '$_unlockedLevels', label: 'Levels Open',
+        _StatChip(emoji: '🔓', value: '$_unlockedLevels', label: AppTranslations.t('colour_stat_levels'),
             glowColor: const Color(0xFF22C55E)),
         const SizedBox(width: 10),
-        _StatChip(emoji: '🎮', value: '4', label: 'Mini Games',
+        _StatChip(emoji: '🎮', value: '4', label: AppTranslations.t('colour_stat_games'),
             glowColor: const Color(0xFF8B5CF6)),
       ],
     );
@@ -590,9 +596,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'DID YOU KNOW?',
-                    style: TextStyle(
+                  Text(
+                    AppTranslations.t('colour_did_you_know'),
+                    style: const TextStyle(
                       color: Color(0xFFFFE066),
                       fontSize: 9,
                       fontWeight: FontWeight.w900,
@@ -637,11 +643,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   // ── Feature Badges ───────────────────────────────────────────────────────────
 
   Widget _buildFeatureBadges() {
-    const badges = [
-      ('🎯', 'Tap\nGames'),
-      ('🔍', 'Visual\nSearch'),
-      ('🌈', 'Colour\nMixing'),
-      ('🏆', 'Star\nRewards'),
+    final badges = [
+      ('🎯', AppTranslations.t('colour_badge_tap')),
+      ('🔍', AppTranslations.t('colour_badge_visual')),
+      ('🌈', AppTranslations.t('colour_badge_mixing')),
+      ('🏆', AppTranslations.t('colour_badge_rewards')),
     ];
     return Row(
       children: badges
@@ -1041,14 +1047,14 @@ class _GameCardState extends State<_GameCard>
                             width: 1,
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
-                            Icon(Icons.layers_rounded,
+                            const Icon(Icons.layers_rounded,
                                 color: Colors.white, size: 13),
-                            SizedBox(width: 5),
+                            const SizedBox(width: 5),
                             Text(
-                              '5 Levels',
-                              style: TextStyle(
+                              AppTranslations.t('colour_five_levels'),
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,

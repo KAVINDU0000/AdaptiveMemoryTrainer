@@ -300,12 +300,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
         ),
         const SizedBox(width: 6),
-        // Compact language flag toggle
-        ValueListenableBuilder<String>(
-          valueListenable: LanguageNotifier.instance,
-          builder: (_, lang, __) => _buildLanguageToggle(lang),
-        ),
-        const SizedBox(width: 6),
         GestureDetector(
           onTap: () => Navigator.push(
             context,
@@ -350,50 +344,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
           ),
         ),
       ],
-    );
-  }
-
-  /// Compact flag-only segmented toggle
-  Widget _buildLanguageToggle(String lang) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _flagOption(lang, 'en', '🇬🇧'),
-          _flagOption(lang, 'si', '🇱🇰'),
-        ],
-      ),
-    );
-  }
-
-  Widget _flagOption(String currentLang, String target, String flag) {
-    final isActive = currentLang == target;
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        LanguageNotifier.instance.setLanguage(target);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        width: 28,
-        height: 26,
-        decoration: BoxDecoration(
-          color: isActive ? Colors.white.withValues(alpha: 0.90) : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: isActive
-              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 3)]
-              : [],
-        ),
-        child: Center(
-          child: Text(flag, style: const TextStyle(fontSize: 15)),
-        ),
-      ),
     );
   }
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../services/bpm_manager.dart';
 import 'digit_memory_matrix_screen.dart';
+import '../dyslexia_app/services/app_translations.dart';
+import '../dyslexia_app/services/language_notifier.dart';
 
 class DigitMemoryMatrixIntroScreen extends StatefulWidget {
   const DigitMemoryMatrixIntroScreen({super.key});
@@ -44,11 +46,17 @@ class _DigitMemoryMatrixIntroScreenState
 
     _animController.forward();
 
+    LanguageNotifier.instance.addListener(_onLanguageChanged);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!BpmManager.instance.hasValidHrData) {
         _showHrWarning();
       }
     });
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
   }
 
   void _showHrWarning() {
@@ -57,17 +65,17 @@ class _DigitMemoryMatrixIntroScreenState
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         backgroundColor: const Color(0xFFFAF9F6),
-        title: const Text(
-          "No Heart Sensor?",
-          style: TextStyle(
+        title: Text(
+          AppTranslations.t('mem_no_heart_sensor'),
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
           ),
         ),
-        content: const Text(
-          "You can still play without it!\n\nWe just won't record your heart rate.",
-          style: TextStyle(
+        content: Text(
+          AppTranslations.t('mem_no_hr_warning'),
+          style: const TextStyle(
             fontSize: 18,
             height: 1.5,
             letterSpacing: 0.5,
@@ -76,9 +84,9 @@ class _DigitMemoryMatrixIntroScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              "OK",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            child: Text(
+              AppTranslations.t('mem_ok'),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -91,9 +99,9 @@ class _DigitMemoryMatrixIntroScreenState
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F7), // Soft, low-glare background
       appBar: AppBar(
-        title: const Text(
-          "Memory Matrix",
-          style: TextStyle(
+        title: Text(
+          AppTranslations.t('mem_memory_matrix'),
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
@@ -116,10 +124,10 @@ class _DigitMemoryMatrixIntroScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        "How to Play",
+                      Text(
+                        AppTranslations.t('mem_how_to_play'),
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.w800,
                           color: Color(0xFF2D3142),
@@ -132,17 +140,17 @@ class _DigitMemoryMatrixIntroScreenState
                       _buildStepCard(
                         icon: Icons.grid_view_rounded,
                         iconColor: Colors.blueAccent,
-                        text: "1. Look at the numbers.",
+                        text: AppTranslations.t('mem_digit_step1'),
                       ),
                       _buildStepCard(
                         icon: Icons.visibility_off_rounded,
                         iconColor: Colors.purpleAccent,
-                        text: "2. Remember where they are.",
+                        text: AppTranslations.t('mem_digit_step2'),
                       ),
                       _buildStepCard(
                         icon: Icons.draw_rounded,
                         iconColor: Colors.orangeAccent,
-                        text: "3. Draw the missing number!",
+                        text: AppTranslations.t('mem_digit_step3'),
                       ),
 
                       const SizedBox(height: 10),
@@ -168,9 +176,9 @@ class _DigitMemoryMatrixIntroScreenState
                             ),
                           );
                         },
-                        child: const Text(
-                          "Start Game",
-                          style: TextStyle(
+                        child: Text(
+                          AppTranslations.t('mem_start_game'),
+                          style: const TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1.2,
@@ -241,6 +249,7 @@ class _DigitMemoryMatrixIntroScreenState
 
   @override
   void dispose() {
+    LanguageNotifier.instance.removeListener(_onLanguageChanged);
     _animController.dispose();
     super.dispose();
   }

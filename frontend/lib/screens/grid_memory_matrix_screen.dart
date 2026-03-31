@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import '../services/api_service.dart';
 import '../services/bpm_manager.dart';
+import '../dyslexia_app/services/language_notifier.dart';
+import '../dyslexia_app/services/app_translations.dart';
 
 /// EMNIST Balanced label mapping (47 classes) – must match backend
 const List<String> emnistBalancedLabels = [
@@ -94,13 +96,23 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
   void initState() {
     super.initState();
     _levelConfig = kGridLevels[_currentLevel - 1];
+    LanguageNotifier.instance.addListener(_onLangChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!BpmManager.instance.hasValidHrData) {
-      _showHeartRateWarning();
-    }
-  });
+      if (!BpmManager.instance.hasValidHrData) {
+        _showHeartRateWarning();
+      }
+    });
+  }
 
+  void _onLangChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
+    super.dispose();
   }
 
 
@@ -110,17 +122,17 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         backgroundColor: const Color(0xFFFAF9F6),
-        title: const Text(
-          "No Heart Sensor?",
-          style: TextStyle(
+        title: Text(
+          AppTranslations.t('mem_no_heart_sensor'),
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
           ),
         ),
-        content: const Text(
-          "You can still play without it!\n\nWe just won't record your heart rate.",
-          style: TextStyle(
+        content: Text(
+          AppTranslations.t('mem_no_hr_warning'),
+          style: const TextStyle(
             fontSize: 18,
             height: 1.5,
             letterSpacing: 0.5,
@@ -129,9 +141,9 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text(
-              "OK",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            child: Text(
+              AppTranslations.t('mem_ok'),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -196,27 +208,27 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
 
     String rowName;
     if (row == 0) {
-      rowName = "top";
+      rowName = AppTranslations.t('mem_pos_top');
     } else if (row == gridSize - 1) {
-      rowName = "bottom";
+      rowName = AppTranslations.t('mem_pos_bottom');
     } else if (row == gridSize ~/ 2) {
-      rowName = "middle";
+      rowName = AppTranslations.t('mem_pos_middle');
     } else {
-      rowName = "row ${row + 1}";
+      rowName = "${AppTranslations.t('mem_pos_row')} ${row + 1}";
     }
 
     String colName;
     if (col == 0) {
-      colName = "left";
+      colName = AppTranslations.t('mem_pos_left');
     } else if (col == gridSize - 1) {
-      colName = "right";
+      colName = AppTranslations.t('mem_pos_right');
     } else if (col == gridSize ~/ 2) {
-      colName = "middle";
+      colName = AppTranslations.t('mem_pos_middle');
     } else {
-      colName = "column ${col + 1}";
+      colName = "${AppTranslations.t('mem_pos_column')} ${col + 1}";
     }
 
-    return "What was in the $rowName-$colName cell?";
+    return "${AppTranslations.t('mem_grid_question_prefix')} $rowName-$colName ${AppTranslations.t('mem_grid_question_suffix')}";
   }
 
   Future<void> _handleAnswerResult(bool correct) async {
@@ -263,7 +275,7 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
         debugPrint("Error saving grid_memory_matrix score: $e");
       }
 
-      final message = "Round complete!\n"
+      final message = "${AppTranslations.t('mem_grid_round_complete')}\n"
           "Accuracy: ${(_correctInThisRound / _totalQuestionsThisRound * 100).toStringAsFixed(0)}%\n"
           "Average (last ${_recentAccuracies.length} rounds): ${(avg * 100).toStringAsFixed(0)}%\n"
           "Next level: $_currentLevel";
@@ -272,12 +284,12 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
         showDialog(
           context: context,
           builder: (_) => AlertDialog(
-            title: const Text("Good job!"),
+            title: Text(AppTranslations.t('mem_grid_good_job')),
             content: Text(message),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text("OK"),
+                child: Text(AppTranslations.t('mem_ok')),
               )
             ],
           ),
@@ -312,9 +324,9 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
               child: Column(
                 children: [
                   const SizedBox(height: 16),
-                  const Text(
-                     "Draw the symbol.",
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF2D3142)),
+                  Text(
+                    AppTranslations.t('mem_grid_draw_symbol'),
+                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF2D3142)),
                   ),
                   const SizedBox(height: 16),
                   Container(
@@ -324,7 +336,7 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
-                      "Hint: It was '$expectedChar'",
+                      "${AppTranslations.t('mem_grid_draw_symbol')} '$expectedChar'",
                       style: const TextStyle(
                         fontSize: 22, 
                         fontWeight: FontWeight.w700, 
@@ -334,9 +346,9 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    "Draw clearly below!",
-                    style: TextStyle(fontSize: 18, color: Colors.black54, fontWeight: FontWeight.w600),
+                  Text(
+                    AppTranslations.t('mem_grid_draw_clearly'),
+                    style: const TextStyle(fontSize: 18, color: Colors.black54, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 16),
                   Expanded(
@@ -353,7 +365,7 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
                         // Some generic network / server error
                         if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text("Prediction failed. Please try again.")),
+                          SnackBar(content: Text(AppTranslations.t('mem_grid_pred_failed'))),
                         );
                         await _handleAnswerResult(false);
                         return;
@@ -363,8 +375,8 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
                       if (res["error"] == "blank_image") {
                         if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text("I can't see your drawing. Try drawing more clearly."),
+                          SnackBar(
+                            content: Text(AppTranslations.t('mem_grid_blank_drawing')),
                           ),
                         );
                         await _handleAnswerResult(false);
@@ -384,9 +396,7 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
                           if (!mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(
-                                "I'm not sure what that is. Try drawing a bit clearer next time.",
-                              ),
+                              content: Text(AppTranslations.t('mem_grid_unsure_drawing')),
                             ),
                           );
                           await _handleAnswerResult(false);
@@ -403,8 +413,8 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
                         SnackBar(
                           content: Text(
                             correct
-                                ? "Correct! Predicted: $predictedChar (conf: ${(confidence * 100).toStringAsFixed(1)}%)"
-                                : "Didn’t match.\nExpected: $expectedChar, Got: $predictedChar (conf: ${(confidence * 100).toStringAsFixed(1)}%)",
+                                ? "${AppTranslations.t('mem_grid_correct_prefix')} $predictedChar (conf: ${(confidence * 100).toStringAsFixed(1)}%)"
+                                : "${AppTranslations.t('mem_grid_wrong_prefix')} ${AppTranslations.t('mem_grid_expected')} $expectedChar, ${AppTranslations.t('mem_grid_got')} $predictedChar (conf: ${(confidence * 100).toStringAsFixed(1)}%)",
                           ),
                         ),
                       );
@@ -430,9 +440,9 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F7), // Soft background
       appBar: AppBar(
-        title: const Text(
-          "Grid Memory",
-          style: TextStyle(
+        title: Text(
+          AppTranslations.t('mem_grid_screen_title'),
+          style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
@@ -466,7 +476,7 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      "Level $_currentLevel",
+                      "${AppTranslations.t('mem_level_score')} $_currentLevel",
                       style: const TextStyle(
                         fontSize: 20, 
                         fontWeight: FontWeight.w800,
@@ -476,9 +486,9 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
                     Text(
                       _roundInProgress
                           ? (_showingGrid
-                              ? "Memorize! 👀"
-                              : "Answer! ✍️")
-                          : "Ready",
+                              ? AppTranslations.t('mem_grid_memorize_prompt')
+                              : AppTranslations.t('mem_grid_answer_prompt'))
+                          : AppTranslations.t('mem_grid_ready_label'),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -531,10 +541,10 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
                   ),
                   child: Text(
                     !_roundInProgress
-                        ? "Start Game"
+                        ? AppTranslations.t('mem_start_game')
                         : _showingGrid
-                            ? "Memorizing..."
-                            : "Draw Answer",
+                            ? AppTranslations.t('mem_grid_memorizing_btn')
+                            : AppTranslations.t('mem_grid_draw_answer_btn'),
                     style: const TextStyle(
                       fontSize: 26, 
                       fontWeight: FontWeight.bold,
@@ -634,14 +644,14 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: const [
-            Icon(Icons.grid_view_rounded, size: 60, color: Color(0xFF9FA8DA)),
-            SizedBox(height: 20),
+          children: [
+            const Icon(Icons.grid_view_rounded, size: 60, color: Color(0xFF9FA8DA)),
+            const SizedBox(height: 20),
             Text(
-              "1. Look at the grid\n2. Remember the symbols\n3. Draw the answer!",
+              AppTranslations.t('mem_grid_instructions'),
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 22, 
+              style: const TextStyle(
+                fontSize: 22,
                 fontWeight: FontWeight.w700,
                 color: Color(0xFF2D3142),
                 height: 1.5,
@@ -746,7 +756,7 @@ class _HandwritingPadState extends State<HandwritingPad> {
             TextButton.icon(
               onPressed: _clear,
               icon: const Icon(Icons.refresh),
-              label: const Text("Clear"),
+              label: Text(AppTranslations.t('mem_clear')),
             ),
             ElevatedButton.icon(
               onPressed: _submit,
@@ -757,7 +767,7 @@ class _HandwritingPadState extends State<HandwritingPad> {
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
-              label: const Text("Submit", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              label: Text(AppTranslations.t('mem_submit'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
             ),
           ],
         ),

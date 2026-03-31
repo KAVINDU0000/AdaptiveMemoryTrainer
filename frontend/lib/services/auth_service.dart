@@ -6,7 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
 class AuthService {
-  static const String baseUrl = "http://10.15.137.248:5000/api";
+  static const String baseUrl = "http://10.170.140.81:5000/api";
   static const String _tokenKey = "auth_token";
   static const String _userKey = "auth_user";
 

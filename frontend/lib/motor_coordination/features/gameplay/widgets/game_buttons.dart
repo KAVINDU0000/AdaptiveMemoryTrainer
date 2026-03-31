@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:frontend/motor_coordination/core/constants/app_colors.dart';
 import 'package:frontend/motor_coordination/core/constants/app_text_styles.dart';
+import '../../../../dyslexia_app/services/app_translations.dart';
 
 /// Reusable yellow game button used for "Start Game", "Next", "Try Again".
 class GameButton extends StatelessWidget {
@@ -66,7 +67,7 @@ class GameButtonRow extends StatelessWidget {
           if (showTryAgain) ...[
             Expanded(
               child: GameButton(
-                label: 'Try Again',
+                label: AppTranslations.t('motor_try_again'),
                 onPressed: onTryAgain,
               ),
             ),
@@ -74,7 +75,7 @@ class GameButtonRow extends StatelessWidget {
           ],
           Expanded(
             child: GameButton(
-              label: 'Next',
+              label: AppTranslations.t('motor_next'),
               onPressed: onNext,
             ),
           ),

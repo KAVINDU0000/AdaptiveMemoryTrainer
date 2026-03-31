@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 
 import '../services/emotion_service.dart';
 import '../services/sticker_service.dart';
+import '../../dyslexia_app/services/app_translations.dart';
+import '../../dyslexia_app/services/language_notifier.dart';
 
 /// GAME STATES
 enum GameState { intro, playing, paused, finished }
@@ -117,6 +119,7 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
   @override
   void initState() {
     super.initState();
+    LanguageNotifier.instance.addListener(_onLangChanged);
     currentDifficulty = widget.startDifficulty;
     _emotionAnim = AnimationController(
       vsync: this,
@@ -362,9 +365,9 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
                           ),
                           child: Column(
                             children: [
-                              const Text(
-                                'Colour Match',
-                                style: TextStyle(
+                              Text(
+                                AppTranslations.t('colour_match_title'),
+                                style: const TextStyle(
                                   fontSize: 36,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
@@ -373,7 +376,7 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Tap the matching colour!',
+                                AppTranslations.t('colour_match_tap'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   color: Colors.white.withValues(alpha: 0.70),
@@ -406,7 +409,7 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'Hi! I\'m Beary! I\'ll help you find colours! 🌟',
+                              AppTranslations.t('colour_beary_intro'),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -435,7 +438,7 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'How to play',
+                                AppTranslations.t('colour_how_to_play'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
@@ -443,13 +446,13 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
                                 ),
                               ),
                               const SizedBox(height: 14),
-                              _introStep(1, const Color(0xFFEF4444), 'Read the colour name shown'),
+                              _introStep(1, const Color(0xFFEF4444), AppTranslations.t('colour_match_step1')),
                               const SizedBox(height: 10),
-                              _introStep(2, const Color(0xFFEF4444), 'Tap the matching colour swatch!'),
+                              _introStep(2, const Color(0xFFEF4444), AppTranslations.t('colour_match_step2')),
                               const SizedBox(height: 10),
-                              _introStep(3, const Color(0xFFEF4444), 'A new colour appears each round'),
+                              _introStep(3, const Color(0xFFEF4444), AppTranslations.t('colour_step_new_colour')),
                               const SizedBox(height: 10),
-                              _introStep(4, const Color(0xFFEF4444), 'Score 80%+ to earn 3 stars'),
+                              _introStep(4, const Color(0xFFEF4444), AppTranslations.t('colour_step_stars')),
                             ],
                           ),
                         ),
@@ -476,14 +479,14 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
                               ),
                             ],
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
-                              SizedBox(width: 10),
+                              const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
+                              const SizedBox(width: 10),
                               Text(
-                                'START GAME',
-                                style: TextStyle(
+                                AppTranslations.t('colour_start_game'),
+                                style: const TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
@@ -771,9 +774,9 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
                   style: TextStyle(fontSize: 80),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Game Paused',
-                  style: TextStyle(
+                Text(
+                  AppTranslations.t('colour_game_paused'),
+                  style: const TextStyle(
                     fontSize: 40,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -799,12 +802,12 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.play_arrow_rounded, color: Colors.white, size: 40),
-                        SizedBox(width: 12),
+                      children: [
+                        const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 40),
+                        const SizedBox(width: 12),
                         Text(
-                          'RESUME',
-                          style: TextStyle(
+                          AppTranslations.t('colour_resume'),
+                          style: const TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
@@ -824,10 +827,10 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
     final starCount = _rewardStarCount();
     final accuracy = totalAnswers == 0 ? 0.0 : correctAnswers / totalAnswers;
     final encouragement = accuracy > 0.8
-        ? 'Amazing! 🎉'
+        ? AppTranslations.t('colour_amazing')
         : accuracy > 0.5
-            ? 'Great Job! 👏'
-            : 'Keep Trying! 💪';
+            ? AppTranslations.t('colour_great_job')
+            : AppTranslations.t('colour_keep_trying');
     final pct = (accuracy * 100).toStringAsFixed(0);
 
     return Scaffold(
@@ -881,15 +884,15 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
                   child: Row(
                     children: [
                       Expanded(
-                        child: _statCell('$pct%', 'Accuracy', const Color(0xFFEF4444)),
+                        child: _statCell('$pct%', AppTranslations.t('colour_accuracy'), const Color(0xFFEF4444)),
                       ),
                       Container(width: 1, height: 48, color: Colors.white12),
                       Expanded(
-                        child: _statCell('$correctAnswers', 'Correct', Colors.greenAccent),
+                        child: _statCell('$correctAnswers', AppTranslations.t('colour_correct'), Colors.greenAccent),
                       ),
                       Container(width: 1, height: 48, color: Colors.white12),
                       Expanded(
-                        child: _statCell('$totalAnswers', 'Total', Colors.white54),
+                        child: _statCell('$totalAnswers', AppTranslations.t('colour_total'), Colors.white54),
                       ),
                     ],
                   ),
@@ -915,10 +918,10 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
                           ),
                         ],
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Text(
-                          '🔄  Play Again',
-                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+                          '🔄  ${AppTranslations.t('colour_play_again')}',
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
                         ),
                       ),
                     ),
@@ -936,7 +939,7 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
                       minimumSize: const Size(double.infinity, 56),
                     ),
                     child: Text(
-                      '🗺️  Back to Map',
+                      '🗺️  ${AppTranslations.t('colour_back_to_map')}',
                       style: TextStyle(fontSize: 18, color: Colors.white.withValues(alpha: 0.80)),
                     ),
                   ),
@@ -1117,8 +1120,11 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
     );
   }
 
+  void _onLangChanged() { if (mounted) setState(() {}); }
+
   @override
   void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
     _emotionAnim.dispose();
     _gameTimer?.cancel();
     _emotionTimer?.cancel();

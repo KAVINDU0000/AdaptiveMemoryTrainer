@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../services/emotion_service.dart';
+import '../../dyslexia_app/services/app_translations.dart';
+import '../../dyslexia_app/services/language_notifier.dart';
 
 enum GameState { intro, playing, paused, finished }
 
@@ -129,6 +131,7 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
   @override
   void initState() {
     super.initState();
+    LanguageNotifier.instance.addListener(_onLangChanged);
     currentDifficulty = widget.startDifficulty;
     _emotionAnim = AnimationController(
       vsync: this,
@@ -136,6 +139,8 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
     );
     _initCamera();
   }
+
+  void _onLangChanged() { if (mounted) setState(() {}); }
 
   Future<void> _initCamera() async {
     if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
@@ -384,13 +389,13 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
                           ),
                           child: Column(
                             children: [
-                              const Text(
-                                'Colour Mixing',
-                                style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.5),
+                              Text(
+                                AppTranslations.t('colour_mixing_title'),
+                                style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 0.5),
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Mix two paints to make a new colour!',
+                                AppTranslations.t('colour_mixing_tap'),
                                 style: TextStyle(fontSize: 16, color: Colors.white.withValues(alpha: 0.70), fontWeight: FontWeight.w500),
                                 textAlign: TextAlign.center,
                               ),
@@ -420,7 +425,7 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'Hi! I\'m Beary! Let\'s mix colours! 🌟',
+                              AppTranslations.t('colour_beary_mix'),
                               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.90)),
                             ),
                           ),
@@ -444,15 +449,15 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('How to play', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.90))),
+                              Text(AppTranslations.t('colour_how_to_play'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.90))),
                               const SizedBox(height: 14),
-                              _introStep(1, const Color(0xFFF97316), 'Look at the target colour'),
+                              _introStep(1, const Color(0xFFF97316), AppTranslations.t('colour_mix_step1')),
                               const SizedBox(height: 10),
-                              _introStep(2, const Color(0xFFF97316), 'Tap the 2 paints that mix to make it'),
+                              _introStep(2, const Color(0xFFF97316), AppTranslations.t('colour_mix_step2')),
                               const SizedBox(height: 10),
-                              _introStep(3, const Color(0xFFF97316), 'Both must be right — it auto-checks!'),
+                              _introStep(3, const Color(0xFFF97316), AppTranslations.t('colour_mix_step3')),
                               const SizedBox(height: 10),
-                              _introStep(4, const Color(0xFFF97316), 'Score 80%+ to earn 3 stars'),
+                              _introStep(4, const Color(0xFFF97316), AppTranslations.t('colour_step_stars')),
                             ],
                           ),
                         ),
@@ -471,12 +476,12 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [BoxShadow(color: const Color(0xFFF97316).withValues(alpha: 0.50), blurRadius: 20, offset: const Offset(0, 8))],
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
-                              SizedBox(width: 10),
-                              Text('START MIXING', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1)),
+                              const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
+                              const SizedBox(width: 10),
+                              Text(AppTranslations.t('colour_start_mixing'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1)),
                             ],
                           ),
                         ),
@@ -796,9 +801,9 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
               children: [
                 const Text('⏸️', style: TextStyle(fontSize: 80)),
                 const SizedBox(height: 20),
-                const Text(
-                  'Game Paused',
-                  style: TextStyle(
+                Text(
+                  AppTranslations.t('colour_game_paused'),
+                  style: const TextStyle(
                     fontSize: 40,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -828,13 +833,13 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.play_arrow_rounded,
+                      children: [
+                        const Icon(Icons.play_arrow_rounded,
                             color: Colors.white, size: 40),
-                        SizedBox(width: 12),
+                        const SizedBox(width: 12),
                         Text(
-                          'RESUME',
-                          style: TextStyle(
+                          AppTranslations.t('colour_resume'),
+                          style: const TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
@@ -854,7 +859,7 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
   Widget _endScreen() {
     final stars = _starCount();
     final acc = totalAttempts == 0 ? 0.0 : correctMixes / totalAttempts;
-    final msg = acc > 0.8 ? 'Master Mixer! 🎉' : acc > 0.5 ? 'Nice Mix! 👏' : 'Keep Mixing! 💪';
+    final msg = acc > 0.8 ? AppTranslations.t('colour_master_mixer') : acc > 0.5 ? AppTranslations.t('colour_nice_mix') : AppTranslations.t('colour_keep_mixing');
     final pct = (acc * 100).toStringAsFixed(0);
 
     return Scaffold(
@@ -899,11 +904,11 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
                   ),
                   child: Row(
                     children: [
-                      Expanded(child: _statCell('$pct%', 'Accuracy', const Color(0xFFF97316))),
+                      Expanded(child: _statCell('$pct%', AppTranslations.t('colour_accuracy'), const Color(0xFFF97316))),
                       Container(width: 1, height: 48, color: Colors.white12),
-                      Expanded(child: _statCell('$correctMixes', 'Correct', Colors.greenAccent)),
+                      Expanded(child: _statCell('$correctMixes', AppTranslations.t('colour_correct'), Colors.greenAccent)),
                       Container(width: 1, height: 48, color: Colors.white12),
-                      Expanded(child: _statCell('$totalAttempts', 'Total', Colors.white54)),
+                      Expanded(child: _statCell('$totalAttempts', AppTranslations.t('colour_total'), Colors.white54)),
                     ],
                   ),
                 ),
@@ -919,8 +924,8 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [BoxShadow(color: const Color(0xFFF97316).withValues(alpha: 0.40), blurRadius: 16, offset: const Offset(0, 6))],
                       ),
-                      child: const Center(
-                        child: Text('🔄  Mix Again', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+                      child: Center(
+                        child: Text('🔄  ${AppTranslations.t('colour_mix_again')}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
                       ),
                     ),
                   ),
@@ -935,7 +940,7 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       minimumSize: const Size(double.infinity, 56),
                     ),
-                    child: Text('🗺️  Back to Map', style: TextStyle(fontSize: 18, color: Colors.white.withValues(alpha: 0.80))),
+                    child: Text('🗺️  ${AppTranslations.t('colour_back_to_map')}', style: TextStyle(fontSize: 18, color: Colors.white.withValues(alpha: 0.80))),
                   ),
                 ),
               ],
@@ -972,6 +977,7 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
 
   @override
   void dispose() {
+    LanguageNotifier.instance.removeListener(_onLangChanged);
     _emotionAnim.dispose();
     _gameTimer?.cancel();
     _emotionTimer?.cancel();

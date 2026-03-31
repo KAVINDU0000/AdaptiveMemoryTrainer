@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import 'package:intl/intl.dart';
+import '../dyslexia_app/services/app_translations.dart';
+import '../dyslexia_app/services/language_notifier.dart';
 
 class DashboardScreen extends StatefulWidget {
   final bool isEmbed;
@@ -29,6 +31,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _fetchData();
+    LanguageNotifier.instance.addListener(_onLanguageChanged);
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    LanguageNotifier.instance.removeListener(_onLanguageChanged);
+    super.dispose();
   }
 
   Future<void> _fetchData() async {
@@ -114,7 +127,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return Scaffold(
         backgroundColor: const Color(0xFFF4F5F7),
         appBar: widget.isEmbed ? null : AppBar(
-          title: const Text("Performance Dashboard", style: TextStyle(color: Color(0xFF2D3142), fontWeight: FontWeight.bold)),
+          title: Text(AppTranslations.t('mem_performance_dashboard'), style: const TextStyle(color: Color(0xFF2D3142), fontWeight: FontWeight.bold)),
           backgroundColor: Colors.transparent,
           elevation: 0,
           iconTheme: const IconThemeData(color: Color(0xFF2D3142)),
@@ -126,9 +139,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F5F7),
       appBar: widget.isEmbed ? null : AppBar(
-        title: const Text(
-          "Performance Dashboard",
-          style: TextStyle(
+        title: Text(
+          AppTranslations.t('mem_performance_dashboard'),
+          style: const TextStyle(
             color: Color(0xFF2D3142),
             fontWeight: FontWeight.bold,
             letterSpacing: 0.5,
@@ -147,25 +160,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             _buildGlobalOverview(),
             const SizedBox(height: 24),
-            _buildSectionTitle("Cognitive Skill Indicators"),
+            _buildSectionTitle(AppTranslations.t('mem_cognitive_skills')),
             _buildCognitiveSkills(),
             const SizedBox(height: 24),
-            _buildSectionTitle("Game Performance"),
+            _buildSectionTitle(AppTranslations.t('mem_game_performance')),
             _buildGameCards(),
             const SizedBox(height: 24),
-            _buildSectionTitle("Progress Over Time"),
+            _buildSectionTitle(AppTranslations.t('mem_progress_over_time')),
             _buildProgressCharts(),
             const SizedBox(height: 24),
-            _buildSectionTitle("Adaptive Difficulty"),
+            _buildSectionTitle(AppTranslations.t('mem_adaptive_difficulty')),
             _buildAdaptiveDifficulty(),
             const SizedBox(height: 24),
-            _buildSectionTitle("Heart Rate & Engagement"),
+            _buildSectionTitle(AppTranslations.t('mem_hr_engagement')),
             _buildHeartRateSection(),
             const SizedBox(height: 24),
-            _buildSectionTitle("Usage Stats & Achievements"),
+            _buildSectionTitle(AppTranslations.t('mem_usage_achievements')),
             _buildUsageAndAchievements(),
             const SizedBox(height: 24),
-            _buildSectionTitle("Recent Sessions"),
+            _buildSectionTitle(AppTranslations.t('mem_recent_sessions')),
             _buildSessionHistory(),
             const SizedBox(height: 40),
           ],
@@ -207,23 +220,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text("Global Overview", style: TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.w600)),
+          Text(AppTranslations.t('mem_global_overview'), style: const TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.w600)),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildOverviewMetric(Icons.timeline_rounded, "${_averageAccuracy.toStringAsFixed(1)}%", "Avg Accuracy"),
-              _buildOverviewMetric(Icons.timer_rounded, _formatDuration(_totalPlayTimeSec), "Total Time"),
-              _buildOverviewMetric(Icons.sports_esports_rounded, "$_totalSessions", "Sessions"),
+              _buildOverviewMetric(Icons.timeline_rounded, "${_averageAccuracy.toStringAsFixed(1)}%", AppTranslations.t('mem_avg_accuracy')),
+              _buildOverviewMetric(Icons.timer_rounded, _formatDuration(_totalPlayTimeSec), AppTranslations.t('mem_total_time')),
+              _buildOverviewMetric(Icons.sports_esports_rounded, "$_totalSessions", AppTranslations.t('mem_sessions')),
             ],
           ),
           const SizedBox(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildOverviewMetric(Icons.memory_rounded, "$_bestMemorySpan items", "Best Span"),
-              _buildOverviewMetric(Icons.bolt_rounded, "${_avgReactionTime.toStringAsFixed(1)}s", "Reaction Time"),
-              _buildOverviewMetric(Icons.trending_up_rounded, "Lvl $_currentTrainingLevel", "Avg Level"),
+              _buildOverviewMetric(Icons.memory_rounded, "$_bestMemorySpan ${AppTranslations.t('mem_items')}", AppTranslations.t('mem_best_span')),
+              _buildOverviewMetric(Icons.bolt_rounded, "${_avgReactionTime.toStringAsFixed(1)}s", AppTranslations.t('mem_reaction_time')),
+              _buildOverviewMetric(Icons.trending_up_rounded, "${AppTranslations.t('mem_lvl_prefix')} $_currentTrainingLevel", AppTranslations.t('mem_avg_level')),
             ],
           ),
         ],
@@ -249,27 +262,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Column(
       children: [
         _buildSingleGameCard(
-          "Digit Memory Matrix",
+          AppTranslations.t('mem_digit_game_title'),
           "digit_memory_matrix",
           Icons.numbers_rounded,
           Colors.orange,
-          spanLabel: "Max Digit Span",
+          spanLabel: AppTranslations.t('mem_max_digit_span'),
         ),
         const SizedBox(height: 12),
         _buildSingleGameCard(
-          "Morph Sequence Game",
+          AppTranslations.t('mem_morph_game_title'),
           "morph_memory",
           Icons.change_circle_rounded,
           const Color(0xFF4EA8F2),
-          spanLabel: "Longest Sequence",
+          spanLabel: AppTranslations.t('mem_longest_seq'),
         ),
         const SizedBox(height: 12),
         _buildSingleGameCard(
-          "Grid Memory Matrix",
+          AppTranslations.t('mem_grid_game_title'),
           "grid_memory_matrix",
           Icons.grid_view_rounded,
           Colors.green,
-          spanLabel: "Max Grid Level",
+          spanLabel: AppTranslations.t('mem_max_grid_level'),
         ),
       ],
     );
@@ -322,7 +335,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
-                child: Text("${scores.length} Sessions", style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13)),
+                child: Text("${scores.length} ${AppTranslations.t('mem_sessions')}", style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13)),
               )
             ],
           ),
@@ -330,10 +343,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildMiniStat("High Score", "$highScore", color),
-              _buildMiniStat("Avg Score", "$avgScore", color),
+              _buildMiniStat(AppTranslations.t('mem_high_score'), "$highScore", color),
+              _buildMiniStat(AppTranslations.t('mem_avg_score'), "$avgScore", color),
               _buildMiniStat(spanLabel, "$maxSpan", color),
-              _buildMiniStat("Avg Time", "${avgTime.toStringAsFixed(1)}s", color),
+              _buildMiniStat(AppTranslations.t('mem_avg_time'), "${avgTime.toStringAsFixed(1)}s", color),
             ],
           )
         ],
@@ -369,13 +382,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       child: Column(
         children: [
-          _buildSkillBar("Working Memory", workingMemory / 100.0, Colors.orange),
+          _buildSkillBar(AppTranslations.t('mem_working_memory'), workingMemory / 100.0, Colors.orange),
           const SizedBox(height: 16),
-          _buildSkillBar("Visual Memory", visualMemory / 100.0, const Color(0xFF4EA8F2)),
+          _buildSkillBar(AppTranslations.t('mem_visual_memory'), visualMemory / 100.0, const Color(0xFF4EA8F2)),
           const SizedBox(height: 16),
-          _buildSkillBar("Spatial Memory", spatialMemory / 100.0, Colors.green),
+          _buildSkillBar(AppTranslations.t('mem_spatial_memory'), spatialMemory / 100.0, Colors.green),
           const SizedBox(height: 16),
-          _buildSkillBar("Attention", attention / 100.0, Colors.purpleAccent),
+          _buildSkillBar(AppTranslations.t('mem_attention'), attention / 100.0, Colors.purpleAccent),
         ],
       ),
     );
@@ -411,9 +424,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     // We will build a simple bar chart representing the last 7 sessions score trend
     final recent = _allScores.length > 7 ? _allScores.sublist(_allScores.length - 7) : _allScores;
     if (recent.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Text("Play some games to see your progress chart!"),
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Text(AppTranslations.t('mem_play_to_see_chart')),
       );
     }
     
@@ -433,7 +446,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text("Recent Scores Trend", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          Text(AppTranslations.t('mem_recent_scores_trend'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           const Spacer(),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -478,11 +491,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       child: Column(
         children: [
-          _buildDifficultyRow("Digit Memory", "digit_memory_matrix", Colors.orange),
+          _buildDifficultyRow(AppTranslations.t('mem_digit_short'), "digit_memory_matrix", Colors.orange),
           const Divider(),
-          _buildDifficultyRow("Morph Sequence", "morph_memory", const Color(0xFF4EA8F2)),
+          _buildDifficultyRow(AppTranslations.t('mem_morph_sequence'), "morph_memory", const Color(0xFF4EA8F2)),
           const Divider(),
-          _buildDifficultyRow("Grid Matrix", "grid_memory_matrix", Colors.green),
+          _buildDifficultyRow(AppTranslations.t('mem_grid_short'), "grid_memory_matrix", Colors.green),
         ],
       ),
     );
@@ -506,8 +519,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text("Current: Lvl $currentLevel", style: const TextStyle(fontWeight: FontWeight.bold)),
-              Text("Highest: Lvl $maxLevel", style: const TextStyle(fontSize: 12, color: Colors.black54)),
+              Text("${AppTranslations.t('mem_current_lvl')} $currentLevel", style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text("${AppTranslations.t('mem_highest_lvl')} $maxLevel", style: const TextStyle(fontSize: 12, color: Colors.black54)),
             ],
           )
         ],
@@ -532,10 +545,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             const Icon(Icons.favorite_border_rounded, color: Colors.redAccent, size: 32),
             const SizedBox(width: 16),
-            const Expanded(
+            Expanded(
               child: Text(
-                "No heart rate data yet. Connect the ESP32 sensor during gameplay to see engagement metrics!",
-                style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600),
+                AppTranslations.t('mem_no_hr_data'),
+                style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -571,9 +584,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildMiniStat("Avg HR", "${avgBpm.toStringAsFixed(0)} BPM", Colors.redAccent),
-          _buildMiniStat("Peak HR", "${maxBpm.toStringAsFixed(0)} BPM", Colors.deepOrange),
-          _buildMiniStat("Calm Ratio", "${calmRatio.toStringAsFixed(0)}%", Colors.teal),
+          _buildMiniStat(AppTranslations.t('mem_avg_hr'), "${avgBpm.toStringAsFixed(0)} BPM", Colors.redAccent),
+          _buildMiniStat(AppTranslations.t('mem_peak_hr'), "${maxBpm.toStringAsFixed(0)} BPM", Colors.deepOrange),
+          _buildMiniStat(AppTranslations.t('mem_calm_ratio'), "${calmRatio.toStringAsFixed(0)}%", Colors.teal),
         ],
       ),
     );
@@ -595,8 +608,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 const Icon(Icons.star_rounded, color: Colors.amber, size: 40),
                 const SizedBox(height: 8),
-                const Text("3-Day Streak!", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.black87)),
-                const Text("Achievement", style: TextStyle(fontSize: 12, color: Colors.black54)),
+                Text(AppTranslations.t('mem_3day_streak'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.black87)),
+                Text(AppTranslations.t('mem_achievement'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
               ],
             ),
           ),
@@ -615,7 +628,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const Icon(Icons.pie_chart_rounded, color: Colors.blueAccent, size: 40),
                 const SizedBox(height: 8),
                 Text(_getMostPlayedGame(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black87), textAlign: TextAlign.center,),
-                const Text("Most Played", style: TextStyle(fontSize: 12, color: Colors.black54)),
+                Text(AppTranslations.t('mem_most_played'), style: const TextStyle(fontSize: 12, color: Colors.black54)),
               ],
             ),
           ),
@@ -629,18 +642,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     int m = _getGameScores('morph_memory').length;
     int g = _getGameScores('grid_memory_matrix').length;
 
-    if (d == 0 && m == 0 && g == 0) return "None yet";
-    if (d >= m && d >= g) return "Digit Memory";
-    if (m >= d && m >= g) return "Morph Seq";
-    return "Grid Matrix";
+    if (d == 0 && m == 0 && g == 0) return AppTranslations.t('mem_none_yet');
+    if (d >= m && d >= g) return AppTranslations.t('mem_digit_short');
+    if (m >= d && m >= g) return AppTranslations.t('mem_morph_short');
+    return AppTranslations.t('mem_grid_short');
   }
 
   // 8. Session History
   Widget _buildSessionHistory() {
     if (_allScores.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Text("No sessions recorded yet.", style: TextStyle(color: Colors.black54)),
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Text(AppTranslations.t('mem_no_sessions'), style: const TextStyle(color: Colors.black54)),
       );
     }
 
@@ -672,11 +685,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
           String gameName = game;
 
           if (game == 'digit_memory_matrix') {
-            icon = Icons.numbers_rounded; c = Colors.orange; gameName = "Digit Memory";
+            icon = Icons.numbers_rounded; c = Colors.orange; gameName = AppTranslations.t('mem_digit_short');
           } else if (game == 'morph_memory') {
-            icon = Icons.change_circle_rounded; c = const Color(0xFF4EA8F2); gameName = "Morph Sequence";
+            icon = Icons.change_circle_rounded; c = const Color(0xFF4EA8F2); gameName = AppTranslations.t('mem_morph_sequence');
           } else if (game == 'grid_memory_matrix') {
-            icon = Icons.grid_view_rounded; c = Colors.green; gameName = "Grid Matrix";
+            icon = Icons.grid_view_rounded; c = Colors.green; gameName = AppTranslations.t('mem_grid_short');
           }
 
           return ListTile(
@@ -686,7 +699,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(12)),
-              child: Text("Score: $score", style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text("${AppTranslations.t('mem_score_label')}: $score", style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           );
         },

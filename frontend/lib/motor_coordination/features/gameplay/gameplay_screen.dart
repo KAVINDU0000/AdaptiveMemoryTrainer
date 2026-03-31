@@ -14,6 +14,7 @@ import 'package:frontend/motor_coordination/features/gameplay/widgets/game_butto
 import 'package:frontend/motor_coordination/features/gameplay/widgets/result_dialog.dart';
 import 'package:frontend/motor_coordination/features/gameplay/widgets/word_display.dart';
 import 'package:frontend/motor_coordination/services/motor_progress_service.dart';
+import '../../../dyslexia_app/services/app_translations.dart';
 
 class GameplayScreen extends ConsumerStatefulWidget {
   const GameplayScreen({super.key});
@@ -122,7 +123,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 80.w),
           child: GameButton(
-            label: 'Next',
+            label: AppTranslations.t('motor_next'),
             width: double.infinity,
             onPressed: () {
               ref.read(gameStateNotifierProvider.notifier).startDrawing();
@@ -207,12 +208,12 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
           Text(String.fromCharCodes([0x2B50]), style: TextStyle(fontSize: 60.sp)),
           SizedBox(height: 24.h),
           Text(
-            'Amazing Job!',
+            AppTranslations.t('motor_amazing_job'),
             style: AppTextStyles.heading,
           ),
           SizedBox(height: 12.h),
           Text(
-            'You completed all the words!',
+            AppTranslations.t('motor_completed_all'),
             style: AppTextStyles.subHeading,
           ),
           SizedBox(height: 8.h),
@@ -224,7 +225,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 60.w),
             child: GameButton(
-              label: 'Play Again',
+              label: AppTranslations.t('motor_play_again'),
               width: double.infinity,
               onPressed: () {
                 _sessionAttempts = 0;
@@ -238,7 +239,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 60.w),
             child: GameButton(
-              label: 'Home',
+              label: AppTranslations.t('motor_home'),
               width: double.infinity,
               color: AppColors.backgroundMint,
               onPressed: () {
@@ -268,8 +269,8 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
         SnackBar(
           content: Text(
             canvasIds.length == 1
-                ? 'Please draw the letter first!'
-                : 'Please draw both letters before checking.',
+                ? AppTranslations.t('motor_draw_first')
+                : AppTranslations.t('motor_draw_both'),
             style: TextStyle(fontSize: 16.sp),
           ),
           backgroundColor: AppColors.warningOrange,
@@ -316,7 +317,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Connection error. Make sure the server is running.',
+              AppTranslations.t('motor_connection_error'),
               style: TextStyle(fontSize: 14.sp),
             ),
             backgroundColor: AppColors.errorRed,
@@ -381,7 +382,7 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
               child: Column(
                 children: [
                   Text(
-                    'Blank ${index + 1}',
+                    '${AppTranslations.t('motor_blank')} ${index + 1}',
                     style: AppTextStyles.subHeading.copyWith(
                       fontSize: 16.sp,
                       color: AppColors.textBlack,
