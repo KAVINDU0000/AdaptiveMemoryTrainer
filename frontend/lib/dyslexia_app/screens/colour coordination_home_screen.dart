@@ -7,7 +7,6 @@ import 'fluency_game_screen.dart';
 import 'pronunciation_game_screen.dart';
 import 'vocabulary_game_screen.dart';
 import 'level_map_screen.dart';
-import 'dashboard_screen.dart';
 import '../services/api_service.dart';
 import '../services/language_notifier.dart';
 import '../services/app_translations.dart';
@@ -269,49 +268,30 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   Widget _buildTopBar() {
     return Row(
       children: [
-        // Small inline icon — no box, saves space
-        const Text('🧩', style: TextStyle(fontSize: 22)),
+        const Text('📖', style: TextStyle(fontSize: 22)),
         const SizedBox(width: 8),
-        // Title + subtitle — auto-scales to fit available space
-        Expanded(
+        const Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  AppTranslations.t('app_title'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+              Text(
+                'Reading Trainer',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  AppTranslations.t('app_subtitle'),
-                  style: const TextStyle(color: Colors.white70, fontSize: 11),
-                ),
+              Text(
+                'Improve your reading skills',
+                style: TextStyle(color: Colors.white70, fontSize: 11),
               ),
             ],
           ),
         ),
         const SizedBox(width: 6),
-        // Compact language flag toggle
-        ValueListenableBuilder<String>(
-          valueListenable: LanguageNotifier.instance,
-          builder: (_, lang, __) => _buildLanguageToggle(lang),
-        ),
-        const SizedBox(width: 6),
         GestureDetector(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const DashboardScreen()),
-          ),
+          onTap: () => Navigator.pop(context),
           child: Container(
             width: 38,
             height: 38,
@@ -320,81 +300,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 1.5),
             ),
-            child: const Icon(Icons.dashboard_rounded, color: Colors.white, size: 18),
-          ),
-        ),
-        const SizedBox(width: 6),
-        GestureDetector(
-          onTap: _checkConnection,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 400),
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: _isConnected ? const Color(0xFF22C55E) : Colors.orange,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
-              boxShadow: [
-                BoxShadow(
-                  color: (_isConnected ? const Color(0xFF22C55E) : Colors.orange)
-                      .withValues(alpha: 0.5),
-                  blurRadius: 10,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-            child: Icon(
-              _isConnected ? Icons.wifi_rounded : Icons.wifi_off_rounded,
-              color: Colors.white,
-              size: 17,
-            ),
+            child: const Icon(Icons.home_rounded, color: Colors.white, size: 18),
           ),
         ),
       ],
-    );
-  }
-
-  /// Compact flag-only segmented toggle
-  Widget _buildLanguageToggle(String lang) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _flagOption(lang, 'en', '🇬🇧'),
-          _flagOption(lang, 'si', '🇱🇰'),
-        ],
-      ),
-    );
-  }
-
-  Widget _flagOption(String currentLang, String target, String flag) {
-    final isActive = currentLang == target;
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        LanguageNotifier.instance.setLanguage(target);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        width: 28,
-        height: 26,
-        decoration: BoxDecoration(
-          color: isActive ? Colors.white.withValues(alpha: 0.90) : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: isActive
-              ? [BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 3)]
-              : [],
-        ),
-        child: Center(
-          child: Text(flag, style: const TextStyle(fontSize: 15)),
-        ),
-      ),
     );
   }
 

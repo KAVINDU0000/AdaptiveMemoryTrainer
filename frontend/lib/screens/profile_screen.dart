@@ -1,6 +1,9 @@
 // lib/screens/profile_screen.dart
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 import '../dyslexia_app/services/app_translations.dart';
 import '../dyslexia_app/services/language_notifier.dart';
@@ -21,6 +24,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isLoading = true;
   bool _isEditing = false;
   Map<String, dynamic> _profileData = {};
+  String? _profileImagePath;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -74,11 +78,117 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _profileData['display_name'] = localUser['display_name'];
     }
     final data = await AuthService.fetchProfile();
+    final prefs = await SharedPreferences.getInstance();
     if (mounted) {
       if (data != null) _profileData.addAll(data);
       _populateControllers();
-      setState(() => _isLoading = false);
+      setState(() {
+        _profileImagePath = prefs.getString('profile_image_path');
+        _isLoading = false;
+      });
     }
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: source, imageQuality: 85);
+    if (picked == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('profile_image_path', picked.path);
+    if (mounted) setState(() => _profileImagePath = picked.path);
+  }
+
+  void _showImageSourceSheet() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40, height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Change Profile Picture',
+                style: _dyslexiaBase.copyWith(
+                  fontSize: 18, fontWeight: FontWeight.bold, color: _kTextDark,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: _imageSourceOption(
+                      icon: Icons.photo_library_rounded,
+                      label: 'Gallery',
+                      color: _kPrimary,
+                      onTap: () {
+                        Navigator.pop(context);
+                        _pickImage(ImageSource.gallery);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _imageSourceOption(
+                      icon: Icons.camera_alt_rounded,
+                      label: 'Camera',
+                      color: const Color(0xFF00897B),
+                      onTap: () {
+                        Navigator.pop(context);
+                        _pickImage(ImageSource.camera);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _imageSourceOption({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 18),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: color.withValues(alpha: 0.3), width: 1.5),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 32),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: _dyslexiaBase.copyWith(
+                fontSize: 15, fontWeight: FontWeight.bold, color: color,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _populateControllers() {
@@ -423,28 +533,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 24),
       child: Column(
         children: [
-          // Avatar with gradient ring
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                colors: [Color(0xFF5C35D4), Color(0xFF7C5CE6)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: _kPrimary.withValues(alpha: 0.3),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
+          // Avatar with gradient ring + camera button
+          GestureDetector(
+            onTap: _showImageSourceSheet,
+            child: Stack(
+              alignment: Alignment.bottomRight,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF5C35D4), Color(0xFF7C5CE6)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _kPrimary.withValues(alpha: 0.3),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: CircleAvatar(
+                    radius: 46,
+                    backgroundColor: const Color(0xFFEDE7FF),
+                    backgroundImage: _profileImagePath != null
+                        ? FileImage(File(_profileImagePath!))
+                        : null,
+                    child: _profileImagePath == null
+                        ? const Icon(Icons.person_rounded, size: 54, color: _kPrimary)
+                        : null,
+                  ),
+                ),
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: _kPrimary,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _kPrimary.withValues(alpha: 0.4),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 16),
                 ),
               ],
-            ),
-            child: const CircleAvatar(
-              radius: 46,
-              backgroundColor: Color(0xFFEDE7FF),
-              child: Icon(Icons.person_rounded, size: 54, color: _kPrimary),
             ),
           ),
           const SizedBox(height: 16),

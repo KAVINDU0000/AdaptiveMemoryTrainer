@@ -60,6 +60,9 @@ dependencies:
   camera: ^0.11.0
   uuid: ^4.4.0
 
+  # Profile picture
+  image_picker: ^1.1.2
+
   # Auth Dependencies
   google_sign_in: ^6.2.2
   flutter_secure_storage: ^9.2.2

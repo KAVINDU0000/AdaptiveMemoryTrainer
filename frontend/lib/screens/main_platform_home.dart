@@ -5,10 +5,12 @@ import '../dyslexia_app/services/language_notifier.dart';
 import '../dyslexia_app/services/app_translations.dart';
 import '../services/auth_service.dart';
 import '../services/assessment_service.dart';
+import '../services/api_service.dart';
 import 'comprehensive_dashboard_screen.dart';
 import 'profile_screen.dart';
 import 'games_tab_screen.dart';
 import 'assessment_game1_screen.dart';
+import 'login_screen.dart';
 
 // ─── Design tokens ───────────────────────────────────────────────────────────
 const _kPrimary   = Color(0xFF5C35D4);
@@ -37,11 +39,21 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
   late AnimationController _fadeController;
   late Animation<double> _fadeAnim;
 
+  // Today's progress (real data)
+  bool _isLoadingProgress = true;
+  double _todayMinutes = 0;
+  int _todayBestScore = 0;
+  int _todaySessions = 0;
+  int _streakDays = 0;
+  int _totalScore = 0;
+  int _dailyPercent = 0;
+
   @override
   void initState() {
     super.initState();
     _loadUser();
     _loadAssessment();
+    _loadTodayProgress();
     _currentTime = DateTime.now();
     _timer = Timer.periodic(const Duration(minutes: 1), (_) {
       if (mounted) setState(() => _currentTime = DateTime.now());
@@ -78,12 +90,95 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
     }
   }
 
+  Future<void> _loadTodayProgress() async {
+    try {
+      final username = await AuthService.getUsername();
+      final scores = await ApiService.getScores();
+
+      List<dynamic> myScores = username != null
+          ? scores.where((s) => s['player_name'] == username).toList()
+          : [];
+
+      final now = DateTime.now();
+      final todayStart = DateTime(now.year, now.month, now.day);
+
+      final todayScores = myScores.where((s) {
+        final ts = s['timestamp'] != null ? DateTime.tryParse(s['timestamp']) : null;
+        return ts != null && ts.isAfter(todayStart);
+      }).toList();
+
+      // Today totals
+      double totalTimeSec = 0;
+      int bestScore = 0;
+      for (var s in todayScores) {
+        totalTimeSec += (s['total_time'] ?? 0).toDouble();
+        final sc = (s['score'] ?? 0).toInt();
+        if (sc > bestScore) bestScore = sc;
+      }
+
+      // All-time total score
+      int totalScore = 0;
+      for (var s in myScores) {
+        totalScore += ((s['score'] ?? 0) as num).toInt();
+      }
+
+      // Streak: count consecutive days (including today) that have a session
+      final sessionDays = <String>{};
+      for (var s in myScores) {
+        final ts = s['timestamp'] != null ? DateTime.tryParse(s['timestamp']) : null;
+        if (ts != null) {
+          sessionDays.add('${ts.year}-${ts.month.toString().padLeft(2,'0')}-${ts.day.toString().padLeft(2,'0')}');
+        }
+      }
+      int streak = 0;
+      DateTime checkDay = todayStart;
+      while (true) {
+        final key = '${checkDay.year}-${checkDay.month.toString().padLeft(2,'0')}-${checkDay.day.toString().padLeft(2,'0')}';
+        if (sessionDays.contains(key)) {
+          streak++;
+          checkDay = checkDay.subtract(const Duration(days: 1));
+        } else {
+          break;
+        }
+      }
+
+      // Daily goal: 30 minutes
+      const dailyGoalMinutes = 30.0;
+      final todayMinutes = totalTimeSec / 60.0;
+      final dailyPercent = (todayMinutes / dailyGoalMinutes * 100).clamp(0.0, 100.0).round();
+
+      if (mounted) {
+        setState(() {
+          _todayMinutes = todayMinutes;
+          _todayBestScore = bestScore;
+          _todaySessions = todayScores.length;
+          _streakDays = streak;
+          _totalScore = totalScore;
+          _dailyPercent = dailyPercent;
+          _isLoadingProgress = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoadingProgress = false);
+    }
+  }
+
   @override
   void dispose() {
     _timer.cancel();
     _fadeController.dispose();
     LanguageNotifier.instance.removeListener(_onLangChanged);
     super.dispose();
+  }
+
+  void _logout() async {
+    await AuthService.logout();
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
   }
 
   String _greeting() {
@@ -528,6 +623,24 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
                       ),
                       const SizedBox(width: 8),
                       _NotificationBell(onTap: () {}),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: _logout,
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent.withValues(alpha: 0.25),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.redAccent.withValues(alpha: 0.5),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Icon(Icons.logout_rounded,
+                              color: Colors.white, size: 16),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -589,7 +702,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
       children: [
         _StatCard(
           icon: Icons.local_fire_department_rounded,
-          value: '3',
+          value: _isLoadingProgress ? '–' : '$_streakDays',
           unit: AppTranslations.t('days_unit'),
           label: AppTranslations.t('streak_label'),
           color: const Color(0xFFFF6B35),
@@ -598,7 +711,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
         const SizedBox(width: 10),
         _StatCard(
           icon: Icons.star_rounded,
-          value: '1,250',
+          value: _isLoadingProgress ? '–' : _formatScore(_totalScore),
           unit: AppTranslations.t('pts_unit'),
           label: AppTranslations.t('score_label'),
           color: const Color(0xFFFFAB00),
@@ -607,7 +720,7 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
         const SizedBox(width: 10),
         _StatCard(
           icon: Icons.task_alt_rounded,
-          value: '80',
+          value: _isLoadingProgress ? '–' : '$_dailyPercent',
           unit: '%',
           label: AppTranslations.t('daily_label'),
           color: const Color(0xFF43A047),
@@ -615,6 +728,13 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
         ),
       ],
     );
+  }
+
+  String _formatScore(int score) {
+    if (score >= 1000) {
+      return '${(score / 1000).toStringAsFixed(score % 1000 == 0 ? 0 : 1)}k';
+    }
+    return '$score';
   }
 
   // ─── Section title ────────────────────────────────────────────────────────
@@ -634,6 +754,26 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
   // ─── Daily summary ────────────────────────────────────────────────────────
 
   Widget _buildDailySummary() {
+    // Daily goals: 30 min, 300 pts best session, 3 sessions
+    const goalMinutes = 30.0;
+    const goalBestScore = 300.0;
+    const goalSessions = 3;
+
+    final timeValue = _isLoadingProgress
+        ? '–'
+        : '${_todayMinutes.toStringAsFixed(_todayMinutes < 1 ? 1 : 0)} min';
+    final timeProgress = _isLoadingProgress ? 0.0 : (_todayMinutes / goalMinutes).clamp(0.0, 1.0);
+
+    final bestValue = _isLoadingProgress
+        ? '–'
+        : '$_todayBestScore pts';
+    final bestProgress = _isLoadingProgress ? 0.0 : (_todayBestScore / goalBestScore).clamp(0.0, 1.0);
+
+    final sessionsValue = _isLoadingProgress
+        ? '–'
+        : '$_todaySessions session${_todaySessions == 1 ? '' : 's'}';
+    final sessionsProgress = _isLoadingProgress ? 0.0 : (_todaySessions / goalSessions).clamp(0.0, 1.0);
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -652,24 +792,24 @@ class _MainPlatformHomeState extends State<MainPlatformHome>
           _ProgressRow(
             icon: Icons.timer_rounded,
             label: AppTranslations.t('time_trained'),
-            value: '25 min',
-            progress: 0.6,
+            value: timeValue,
+            progress: timeProgress,
             color: const Color(0xFF42A5F5),
           ),
           const SizedBox(height: 18),
           _ProgressRow(
             icon: Icons.emoji_events_rounded,
             label: AppTranslations.t('best_session'),
-            value: '120 pts',
-            progress: 0.75,
+            value: bestValue,
+            progress: bestProgress,
             color: const Color(0xFFFFA726),
           ),
           const SizedBox(height: 18),
           _ProgressRow(
             icon: Icons.military_tech_rounded,
             label: AppTranslations.t('achievements'),
-            value: '2 unlocked',
-            progress: 0.4,
+            value: sessionsValue,
+            progress: sessionsProgress,
             color: const Color(0xFFAB47BC),
           ),
         ],

@@ -3,12 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:frontend/screens/dashboard_screen.dart';
-import '../services/auth_service.dart';
 import '../dyslexia_app/services/language_notifier.dart';
 import '../dyslexia_app/services/app_translations.dart';
-import 'login_screen.dart';
 import 'cosmic_sequence_screen.dart';
-import 'profile_screen.dart';
 import 'grid_memory_matrix_screen.dart';
 import 'heart_rate_screen.dart';
 import 'morph_sequence_screen.dart';
@@ -156,16 +153,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  void _logout() async {
-    await AuthService.logout();
-    if (!mounted) return;
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-      (route) => false,
-    );
-  }
-
   // ── Build ──────────────────────────────────────────────────────────────────
 
   @override
@@ -291,43 +278,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
                 style: const TextStyle(color: Colors.white70, fontSize: 11),
               ),
             ],
-          ),
-        ),
-        const SizedBox(width: 6),
-        GestureDetector(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const ProfileScreen()),
-          ),
-          child: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.4),
-                width: 1.5,
-              ),
-            ),
-            child: const Icon(Icons.person_rounded, color: Colors.white, size: 18),
-          ),
-        ),
-        const SizedBox(width: 6),
-        GestureDetector(
-          onTap: _logout,
-          child: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: Colors.redAccent.withValues(alpha: 0.3),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.redAccent.withValues(alpha: 0.5),
-                width: 1.5,
-              ),
-            ),
-            child: const Icon(Icons.logout_rounded, color: Colors.white, size: 18),
           ),
         ),
         const SizedBox(width: 6),
