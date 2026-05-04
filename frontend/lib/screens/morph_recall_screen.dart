@@ -109,12 +109,12 @@ class _MorphRecallScreenState extends State<MorphRecallScreen> {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: Colors.blueAccent.withOpacity(0.3), 
+                        color: Colors.blueAccent.withAlpha((0.3 * 255).round()), 
                         width: 2,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.blueAccent.withOpacity(0.08),
+                          color: Colors.blueAccent.withAlpha((0.08 * 255).round()),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -125,7 +125,7 @@ class _MorphRecallScreenState extends State<MorphRecallScreen> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.blueAccent.withOpacity(0.15),
+                            color: Colors.blueAccent.withAlpha((0.15 * 255).round()),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.drag_indicator_rounded, size: 36, color: Colors.blueAccent),
@@ -296,7 +296,7 @@ class _OptionTile extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.blueAccent.withOpacity(0.2), width: 2),
+          border: Border.all(color: Colors.blueAccent.withAlpha((0.2 * 255).round()), width: 2),
           color: Colors.white,
         ),
         child: Image.asset(icon, fit: BoxFit.contain),

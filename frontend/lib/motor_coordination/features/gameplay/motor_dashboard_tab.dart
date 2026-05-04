@@ -116,8 +116,8 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+            BoxShadow(
+              color: Colors.black.withAlpha((0.04 * 255).round()),
               blurRadius: 16,
               offset: const Offset(0, 4)),
         ],
@@ -156,8 +156,8 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
-          BoxShadow(
-              color: Colors.orange.withOpacity(0.3),
+            BoxShadow(
+              color: Colors.orange.withAlpha((0.3 * 255).round()),
               blurRadius: 14,
               offset: const Offset(0, 6)),
         ],
@@ -325,7 +325,7 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
 
               return ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: col.withOpacity(0.15),
+                  backgroundColor: col.withAlpha((0.15 * 255).round()),
                   child: Icon(Icons.edit_rounded, color: col, size: 20),
                 ),
                 title: Text(
@@ -339,7 +339,7 @@ class _MotorDashboardTabState extends State<MotorDashboardTab> {
                   padding: const EdgeInsets.symmetric(
                       horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: col.withOpacity(0.1),
+                    color: col.withAlpha((0.1 * 255).round()),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(

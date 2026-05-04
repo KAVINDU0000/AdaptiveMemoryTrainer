@@ -249,7 +249,7 @@ class _DigitMemoryMatrixScreenState
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.6),
+                              color: Colors.black.withAlpha((0.6 * 255).round()),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -320,7 +320,7 @@ class _DigitMemoryMatrixScreenState
             border: Border.all(color: Colors.black12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withAlpha((0.05 * 255).round()),
                 blurRadius: 4,
                 offset: const Offset(0, 2),
               ),
@@ -384,7 +384,7 @@ class _DigitMemoryMatrixScreenState
             boxShadow: isTarget
                 ? [
                     BoxShadow(
-                      color: Colors.orange.withOpacity(0.8),
+                      color: Colors.orange.withAlpha((0.8 * 255).round()),
                       blurRadius: 16,
                       spreadRadius: 2,
                     )

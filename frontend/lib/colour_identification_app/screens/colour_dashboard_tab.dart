@@ -144,8 +144,8 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+            BoxShadow(
+              color: Colors.black.withAlpha((0.04 * 255).round()),
               blurRadius: 16,
               offset: const Offset(0, 4)),
         ],
@@ -192,8 +192,8 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
-          BoxShadow(
-              color: Colors.purple.withOpacity(0.3),
+            BoxShadow(
+              color: Colors.purple.withAlpha((0.3 * 255).round()),
               blurRadius: 14,
               offset: const Offset(0, 6)),
         ],
@@ -289,8 +289,8 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
-          BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+            BoxShadow(
+              color: Colors.black.withAlpha((0.04 * 255).round()),
               blurRadius: 14,
               offset: const Offset(0, 4)),
         ],
@@ -421,7 +421,7 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
                     Container(
                       height: 6,
                       decoration: BoxDecoration(
-                        color: stars > 0 ? color.withOpacity(0.7) : Colors.grey.shade200,
+                        color: stars > 0 ? color.withAlpha((0.7 * 255).round()) : Colors.grey.shade200,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),

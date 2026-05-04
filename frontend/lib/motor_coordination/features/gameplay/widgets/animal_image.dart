@@ -19,7 +19,7 @@ class AnimalImage extends StatelessWidget {
       height: size.r,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.white.withOpacity(0.2),
+        color: Colors.white.withAlpha((0.2 * 255).round()),
       ),
       child: Center(
         child: Text(

@@ -31,8 +31,8 @@ class HeartRateOverlay extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: connected
-                      ? Colors.black12
-                      : Colors.redAccent.withOpacity(0.6),
+                        ? Colors.black12
+                          : Colors.redAccent.withAlpha((0.6 * 255).round()),
                 ),
               ),
               child: connected

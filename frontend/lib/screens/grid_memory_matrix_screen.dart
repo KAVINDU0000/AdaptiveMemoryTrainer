@@ -332,7 +332,7 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
                     decoration: BoxDecoration(
-                      color: Colors.blueAccent.withOpacity(0.1),
+                      color: Colors.blueAccent.withAlpha((0.1 * 255).round()),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
@@ -466,7 +466,7 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withAlpha((0.05 * 255).round()),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),

@@ -230,15 +230,15 @@ void initState() {
         width: 96,
         height: 96,
         decoration: BoxDecoration(
-          color: active ? colors[i] : colors[i].withOpacity(0.92),
+          color: active ? colors[i] : colors[i].withAlpha((0.92 * 255).round()),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: active ? Colors.white : colors[i].withOpacity(0.3),
+            color: active ? Colors.white : colors[i].withAlpha((0.3 * 255).round()),
             width: active ? 3 : 0,
           ),
           boxShadow: [
             BoxShadow(
-              color: colors[i].withOpacity(active ? 0.5 : 0.25),
+              color: colors[i].withAlpha(((active ? 0.5 : 0.25) * 255).round()),
               blurRadius: active ? 20 : 10,
               spreadRadius: active ? 2 : 0,
               offset: Offset(0, active ? 8 : 4),

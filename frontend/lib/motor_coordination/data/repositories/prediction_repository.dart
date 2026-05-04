@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:frontend/motor_coordination/core/constants/api_constants.dart';
 import 'package:frontend/motor_coordination/data/models/prediction_result.dart';
@@ -11,7 +12,7 @@ import 'package:frontend/motor_coordination/data/models/prediction_result.dart';
 part 'prediction_repository.g.dart';
 
 @riverpod
-PredictionRepository predictionRepository(PredictionRepositoryRef ref) {
+PredictionRepository predictionRepository(Ref ref) {
   return PredictionRepository();
 }
 

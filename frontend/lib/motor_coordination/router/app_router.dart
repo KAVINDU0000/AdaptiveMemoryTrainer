@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:frontend/motor_coordination/features/start/start_screen.dart';
 import 'package:frontend/motor_coordination/features/gameplay/gameplay_screen.dart';
@@ -7,7 +8,7 @@ import 'package:frontend/motor_coordination/features/gameplay/gameplay_screen.da
 part 'app_router.g.dart';
 
 @riverpod
-GoRouter appRouter(AppRouterRef ref) {
+GoRouter appRouter(Ref ref) {
   return GoRouter(
     initialLocation: '/',
     routes: [

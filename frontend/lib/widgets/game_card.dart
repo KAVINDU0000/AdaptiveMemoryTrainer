@@ -24,12 +24,12 @@ class GameCard extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: color.withOpacity(0.3), 
+            color: color.withAlpha((0.3 * 255).round()), 
             width: 2,
           ),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.08),
+              color: color.withAlpha((0.08 * 255).round()),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -42,7 +42,7 @@ class GameCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.15),
+                color: color.withAlpha((0.15 * 255).round()),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 40, color: color),

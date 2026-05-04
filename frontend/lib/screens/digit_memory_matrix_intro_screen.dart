@@ -208,12 +208,12 @@ class _DigitMemoryMatrixIntroScreenState
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: iconColor.withOpacity(0.3), 
+          color: iconColor.withAlpha((0.3 * 255).round()), 
           width: 2,
         ),
         boxShadow: [
           BoxShadow(
-            color: iconColor.withOpacity(0.08),
+            color: iconColor.withAlpha((0.08 * 255).round()),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -224,7 +224,7 @@ class _DigitMemoryMatrixIntroScreenState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.15),
+              color: iconColor.withAlpha((0.15 * 255).round()),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 36, color: iconColor),

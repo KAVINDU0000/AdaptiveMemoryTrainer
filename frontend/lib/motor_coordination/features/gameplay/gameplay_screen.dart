@@ -62,18 +62,18 @@ class _GameplayScreenState extends ConsumerState<GameplayScreen> {
             Positioned(
               top: -50.h,
               right: -30.w,
-              child: _BlobShape(
-                size: 180.r,
-                color: AppColors.backgroundAccent.withOpacity(0.35),
-              ),
+                child: _BlobShape(
+                  size: 180.r,
+                  color: AppColors.backgroundAccent.withAlpha((0.35 * 255).round()),
+                ),
             ),
             Positioned(
               bottom: -40.h,
               left: -40.w,
-              child: _BlobShape(
-                size: 160.r,
-                color: AppColors.backgroundAccent.withOpacity(0.25),
-              ),
+                child: _BlobShape(
+                  size: 160.r,
+                  color: AppColors.backgroundAccent.withAlpha((0.25 * 255).round()),
+                ),
             ),
             // Main content
             SafeArea(

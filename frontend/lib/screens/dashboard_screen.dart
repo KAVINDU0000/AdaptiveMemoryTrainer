@@ -214,7 +214,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
-          BoxShadow(color: Colors.deepPurple.withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 8)),
+          BoxShadow(color: Colors.deepPurple.withAlpha((0.3 * 255).round()), blurRadius: 15, offset: const Offset(0, 8)),
         ],
       ),
       child: Column(
@@ -314,9 +314,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3), width: 1.5),
+        border: Border.all(color: color.withAlpha((0.3 * 255).round()), width: 1.5),
         boxShadow: [
-          BoxShadow(color: color.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4)),
+          BoxShadow(color: color.withAlpha((0.05 * 255).round()), blurRadius: 10, offset: const Offset(0, 4)),
         ],
       ),
       child: Column(
@@ -325,7 +325,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: color.withOpacity(0.15), shape: BoxShape.circle),
+                decoration: BoxDecoration(color: color.withAlpha((0.15 * 255).round()), shape: BoxShape.circle),
                 child: Icon(icon, color: color, size: 28),
               ),
               const SizedBox(width: 12),
@@ -334,7 +334,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: color.withAlpha((0.1 * 255).round()), borderRadius: BorderRadius.circular(12)),
                 child: Text("${scores.length} ${AppTranslations.t('mem_sessions')}", style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13)),
               )
             ],
@@ -411,7 +411,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: LinearProgressIndicator(
             value: percent,
             minHeight: 10,
-            backgroundColor: color.withOpacity(0.15),
+            backgroundColor: color.withAlpha((0.15 * 255).round()),
             valueColor: AlwaysStoppedAnimation<Color>(color),
           ),
         ),
@@ -693,7 +693,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           }
 
           return ListTile(
-            leading: CircleAvatar(backgroundColor: c.withOpacity(0.2), child: Icon(icon, color: c)),
+            leading: CircleAvatar(backgroundColor: c.withAlpha((0.2 * 255).round()), child: Icon(icon, color: c)),
             title: Text(gameName, style: const TextStyle(fontWeight: FontWeight.bold)),
             subtitle: Text(date != null ? DateFormat('MMM dd, hh:mm a').format(date) : "Recent"),
             trailing: Container(

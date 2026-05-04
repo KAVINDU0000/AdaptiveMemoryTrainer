@@ -40,7 +40,7 @@ class ResultDialog extends StatelessWidget {
           borderRadius: BorderRadius.circular(24.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.15),
+              color: Colors.black.withAlpha((0.15 * 255).round()),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -296,8 +296,8 @@ class _ResultLine extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        decoration: BoxDecoration(
+        color: color.withAlpha((0.08 * 255).round()),
         borderRadius: BorderRadius.circular(16.r),
       ),
       child: Row(

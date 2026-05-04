@@ -31,7 +31,7 @@ class GameButton extends StatelessWidget {
           backgroundColor: color ?? AppColors.buttonYellow,
           foregroundColor: AppColors.textBlack,
           elevation: 4,
-          shadowColor: (color ?? AppColors.buttonYellow).withOpacity(0.5),
+          shadowColor: (color ?? AppColors.buttonYellow).withAlpha((0.5 * 255).round()),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18.r),
           ),
