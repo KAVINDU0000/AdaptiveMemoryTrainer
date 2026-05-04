@@ -376,7 +376,7 @@ class _FloatingDecorationsState extends State<_FloatingDecorations>
 
   @override
   void dispose() {
-    for (final c in _ctrls) c.dispose();
+    for (final c in _ctrls) { c.dispose(); }
     super.dispose();
   }
 

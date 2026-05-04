@@ -110,17 +110,17 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
   late AnimationController _emotionAnim;
 
   // ---------------- GAME DATA ----------------
-  final List<_ColourOption> allColours = const [
-    _ColourOption('RED', Colors.red),
-    _ColourOption('BLUE', Colors.blue),
-    _ColourOption('GREEN', Colors.green),
-    _ColourOption('YELLOW', Colors.yellow),
-    _ColourOption('ORANGE', Colors.orange),
-    _ColourOption('PURPLE', Colors.purple),
-  ];
+  final List<ColourOption> allColours = const [
+    ColourOption('RED', Colors.red),
+    ColourOption('BLUE', Colors.blue),
+    ColourOption('GREEN', Colors.green),
+    ColourOption('YELLOW', Colors.yellow),
+    ColourOption('ORANGE', Colors.orange),
+    ColourOption('PURPLE', Colors.purple),
+];
 
-  late _ColourOption targetColour;
-  List<_ColourOption> options = [];
+  late ColourOption targetColour;
+  List<ColourOption> options = [];
 
   @override
   void initState() {
@@ -191,7 +191,7 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
     if (_cameraController == null ||
         !_cameraController!.value.isInitialized ||
         _emotionBusy ||
-        gameState != GameState.playing) return;
+        gameState != GameState.playing) { return; }
 
     _emotionBusy = true;
 
@@ -232,7 +232,7 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
   void _generateRound() {
     final optionCount = 2 + currentDifficulty;
 
-    final shuffled = List<_ColourOption>.from(allColours)..shuffle(_random);
+    final shuffled = List<ColourOption>.from(allColours)..shuffle(_random);
     targetColour = shuffled.first;
 
     options = shuffled.take(optionCount).toList();
@@ -244,7 +244,7 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
     setState(() {});
   }
 
-  void _handleTap(_ColourOption selected) {
+  void _handleTap(ColourOption selected) {
     roundsPlayed++;
 
     if (selected.name == targetColour.name) {
@@ -963,7 +963,7 @@ class _ColorSequenceGamePageState extends State<ColorSequenceGamePage>
 
 // Match color button widget with animation
 class _MatchColorButton extends StatefulWidget {
-  final _ColourOption option;
+  final ColourOption option;
   final VoidCallback onTap;
 
   const _MatchColorButton({
@@ -1031,8 +1031,8 @@ class _MatchColorButtonState extends State<_MatchColorButton>
   }
 }
 
-class _ColourOption {
+class ColourOption {
   final String name;
   final Color color;
-  const _ColourOption(this.name, this.color);
+  const ColourOption(this.name, this.color);
 }

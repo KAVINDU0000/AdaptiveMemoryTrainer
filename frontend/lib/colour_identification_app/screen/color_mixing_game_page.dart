@@ -143,7 +143,7 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
   void _onLangChanged() { if (mounted) setState(() {}); }
 
   Future<void> _initCamera() async {
-    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) return;
+    if (kIsWeb || !(Platform.isAndroid || Platform.isIOS)) { return; }
     await _emotionService.loadModel();
     final cameras = await availableCameras();
     final front = cameras.firstWhere(
@@ -210,7 +210,7 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
   String _getDominantEmotion() {
     if (_emotionHistory.isEmpty) return 'neutral';
     final count = <String, int>{};
-    for (final e in _emotionHistory) count[e] = (count[e] ?? 0) + 1;
+      for (final e in _emotionHistory) { count[e] = (count[e] ?? 0) + 1; }
     return count.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
   }
 
@@ -218,7 +218,7 @@ class _ColorMixingGamePageState extends State<ColorMixingGamePage>
     if (_cameraController == null ||
         !_cameraController!.value.isInitialized ||
         _emotionBusy ||
-        gameState != GameState.playing) return;
+        gameState != GameState.playing) { return; }
     _emotionBusy = true;
     final file = await _cameraController!.takePicture();
     final bytes = await file.readAsBytes();

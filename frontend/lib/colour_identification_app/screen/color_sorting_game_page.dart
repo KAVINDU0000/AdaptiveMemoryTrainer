@@ -101,16 +101,16 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
   late AnimationController _emotionAnim;
 
   // ---------------- GAME DATA ----------------
-  final List<_ColourOption> allColours = const [
-    _ColourOption('RED', Colors.red),
-    _ColourOption('BLUE', Colors.blue),
-    _ColourOption('GREEN', Colors.green),
-    _ColourOption('YELLOW', Colors.yellow),
-    _ColourOption('ORANGE', Colors.orange),
-    _ColourOption('PURPLE', Colors.purple),
-  ];
+  final List<ColourOption> allColours = const [
+    ColourOption('RED', Colors.red),
+    ColourOption('BLUE', Colors.blue),
+    ColourOption('GREEN', Colors.green),
+    ColourOption('YELLOW', Colors.yellow),
+    ColourOption('ORANGE', Colors.orange),
+    ColourOption('PURPLE', Colors.purple),
+];
 
-  List<_ColourOption> buckets = [];
+  List<ColourOption> buckets = [];
   List<_Item> items = [];
 
   @override
@@ -239,7 +239,7 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
     final bucketCount = 2 + currentDifficulty;
     final itemCount = 4 + currentDifficulty * 2;
 
-    final shuffled = List<_ColourOption>.from(allColours)..shuffle(_random);
+    final shuffled = List<ColourOption>.from(allColours)..shuffle(_random);
     buckets = shuffled.take(bucketCount.clamp(2, 6)).toList();
 
     items = List.generate(
@@ -255,7 +255,7 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
     setState(() {});
   }
 
-  void _assignItem(_Item item, _ColourOption bucket) {
+  void _assignItem(_Item item, ColourOption bucket) {
     final wasCorrect =
         item.assignedBucket?.name == item.colour.name;
     final willBeCorrect = bucket.name == item.colour.name;
@@ -946,16 +946,16 @@ class _ColorSortingGamePageState extends State<ColorSortingGamePage>
 }
 
 // ---------------- MODELS ----------------
-class _ColourOption {
+class ColourOption {
   final String name;
   final Color color;
-  const _ColourOption(this.name, this.color);
+  const ColourOption(this.name, this.color);
 }
 
 class _Item {
   final int id;
-  final _ColourOption colour;
-  _ColourOption? assignedBucket;
+  final ColourOption colour;
+  ColourOption? assignedBucket;
 
   _Item({required this.id, required this.colour});
 }

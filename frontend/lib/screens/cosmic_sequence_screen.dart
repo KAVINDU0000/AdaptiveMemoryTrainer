@@ -6,10 +6,10 @@ import '../services/api_service.dart';
 import '../services/bpm_manager.dart';
 
 class CosmicSequenceScreen extends StatefulWidget {
-  const CosmicSequenceScreen({Key? key}) : super(key: key);
+  const CosmicSequenceScreen({super.key});
 
   @override
-  _CosmicSequenceScreenState createState() => _CosmicSequenceScreenState();
+  State<CosmicSequenceScreen> createState() => _CosmicSequenceScreenState();
 }
 
 class _CosmicSequenceScreenState extends State<CosmicSequenceScreen> {

@@ -1,5 +1,6 @@
 // lib/services/api_service.dart
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'auth_service.dart';
 import 'bpm_manager.dart';
@@ -52,7 +53,7 @@ class ApiService {
   if (res.statusCode == 201) {
     return true;
   } else {
-    print("Save score failed: ${res.statusCode} ${res.body}");
+    debugPrint("Save score failed: ${res.statusCode} ${res.body}");
     return false;
   }
 }
@@ -66,7 +67,7 @@ class ApiService {
     if (res.statusCode == 200) {
       return jsonDecode(res.body) as List<dynamic>;
     } else {
-      print("Get scores failed: ${res.statusCode} ${res.body}");
+      debugPrint("Get scores failed: ${res.statusCode} ${res.body}");
       return [];
     }
   }
@@ -79,7 +80,7 @@ class ApiService {
     if (res.statusCode == 200) {
       return jsonDecode(res.body) as List<dynamic>;
     } else {
-      print("Get user scores failed: ${res.statusCode} ${res.body}");
+      debugPrint("Get user scores failed: ${res.statusCode} ${res.body}");
       return [];
     }
   }
@@ -109,10 +110,10 @@ class ApiService {
     }
 
     // Other errors
-    print("Handwriting predict failed: ${res.statusCode} ${res.body}");
+    debugPrint("Handwriting predict failed: ${res.statusCode} ${res.body}");
     return null;
   } catch (e) {
-    print("Handwriting predict JSON decode error: $e, body=${res.body}");
+    debugPrint("Handwriting predict JSON decode error: $e, body=${res.body}");
     return null;
   }
 }

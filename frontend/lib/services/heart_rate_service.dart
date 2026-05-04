@@ -1,5 +1,6 @@
 // lib/services/heart_rate_service.dart
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_reactive_ble/flutter_reactive_ble.dart';
 import '../services/bpm_manager.dart';
 
@@ -40,19 +41,19 @@ class HeartRateService {
   /// Safe to call multiple times.
   Future<void> ensureConnected() async {
     if (isConnected && _notifySub != null) {
-      print("🔌 [HR] Already connected to $_deviceId");
+      debugPrint("🔌 [HR] Already connected to $_deviceId");
       return;
     }
 
     // If already had a deviceId, try reconnecting to it
     if (_deviceId != null) {
-      print("🔌 [HR] Trying to reconnect to $_deviceId ...");
+      debugPrint("🔌 [HR] Trying to reconnect to $_deviceId ...");
       await _connectToDevice(_deviceId!);
       return;
     }
 
     // Otherwise scan for the device advertising our HR service UUID
-    print("🔍 [HR] Scanning for device with service $_serviceUuidStr ...");
+    debugPrint("🔍 [HR] Scanning for device with service $_serviceUuidStr ...");
 
     DiscoveredDevice device;
     try {
@@ -67,7 +68,7 @@ class HeartRateService {
     }
 
     _deviceId = device.id;
-    print("✅ [HR] Found device: id=${device.id}, name=${device.name}");
+    debugPrint("✅ [HR] Found device: id=${device.id}, name=${device.name}");
 
     await _connectToDevice(device.id);
   }
@@ -79,7 +80,7 @@ class HeartRateService {
     _connectionSub = null;
     _notifySub = null;
 
-    print("🔗 [HR] Connecting to $deviceId ...");
+    debugPrint("🔗 [HR] Connecting to $deviceId ...");
 
     final connectionStream = _ble.connectToDevice(
       id: deviceId,
@@ -91,7 +92,7 @@ class HeartRateService {
     _connectionSub = connectionStream.listen(
       (update) {
         _lastConnectionState = update.connectionState;
-        print("🔗 [HR] Connection state: ${update.connectionState}");
+        debugPrint("🔗 [HR] Connection state: ${update.connectionState}");
 
         if (update.connectionState == DeviceConnectionState.connected &&
             !completer.isCompleted) {
@@ -120,12 +121,12 @@ class HeartRateService {
       deviceId: deviceId,
     );
 
-    print("📡 [HR] Subscribing to BPM characteristic...");
+    debugPrint("📡 [HR] Subscribing to BPM characteristic...");
 
     _notifySub = _ble
         .subscribeToCharacteristic(characteristic)
         .listen(_onNotification, onError: (e) {
-      print("⚠️ [HR] Notification error: $e");
+      debugPrint("⚠️ [HR] Notification error: $e");
     });
   }
 

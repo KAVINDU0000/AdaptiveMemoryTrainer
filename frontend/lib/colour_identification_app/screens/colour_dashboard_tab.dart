@@ -68,7 +68,7 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
   double _overallScore() {
     const games = ['match', 'sequence', 'sorting', 'mixing'];
     double sum = 0;
-    for (final g in games) sum += _gameScore(g);
+    for (final g in games) { sum += _gameScore(g); }
     return (sum / games.length) * 100;
   }
 
@@ -257,20 +257,20 @@ class _ColourDashboardTabState extends State<ColourDashboardTab> {
         Row(
           children: [
             Expanded(child: _buildGameCard(gameInfo[0].$1, gameInfo[0].$2,
-                gameInfo[0].$3, gameInfo[0].$4 as MaterialColor)),
+              gameInfo[0].$3, gameInfo[0].$4)),
             const SizedBox(width: 16),
             Expanded(child: _buildGameCard(gameInfo[1].$1, gameInfo[1].$2,
-                gameInfo[1].$3, gameInfo[1].$4 as MaterialColor)),
+              gameInfo[1].$3, gameInfo[1].$4)),
           ],
         ),
         const SizedBox(height: 16),
         Row(
           children: [
             Expanded(child: _buildGameCard(gameInfo[2].$1, gameInfo[2].$2,
-                gameInfo[2].$3, gameInfo[2].$4 as MaterialColor)),
+              gameInfo[2].$3, gameInfo[2].$4)),
             const SizedBox(width: 16),
             Expanded(child: _buildGameCard(gameInfo[3].$1, gameInfo[3].$2,
-                gameInfo[3].$3, gameInfo[3].$4 as MaterialColor)),
+              gameInfo[3].$3, gameInfo[3].$4)),
           ],
         ),
       ],

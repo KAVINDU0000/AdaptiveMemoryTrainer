@@ -49,7 +49,7 @@ class _MorphPlaybackScreenState extends State<MorphPlaybackScreen> {
   List<String> _buildSeenSequence(List<List<String>> pairs) {
     if (pairs.isEmpty) return [];
     final out = <String>[pairs.first[0]];
-    for (final p in pairs) out.add(p[1]);
+    for (final p in pairs) { out.add(p[1]); }
     return out;
   }
 

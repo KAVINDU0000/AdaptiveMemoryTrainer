@@ -77,7 +77,7 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
 
   late String targetColorName;
   late Color targetColor;
-  List<_ColourOption> options = [];
+  List<ColourOption> options = [];
 
   // ---------------- EMOTION ----------------
   String currentEmotion = 'neutral';
@@ -209,9 +209,9 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
   // ---------------- EMOTION ----------------
   Future<void> _detectEmotion() async {
     if (_cameraController == null ||
-        !_cameraController!.value.isInitialized ||
-        _emotionBusy ||
-        gameState != GameState.playing) return;
+      !_cameraController!.value.isInitialized ||
+      _emotionBusy ||
+      gameState != GameState.playing) { return; }
 
     _emotionBusy = true;
 
@@ -260,7 +260,7 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
   // ---------------- GAME LOGIC ----------------
   void _startNewRound() {
     final count = 2 + currentDifficulty;
-    final shuffled = List<_ColourOption>.from(allColours)..shuffle(_random);
+    final shuffled = List<ColourOption>.from(allColours)..shuffle(_random);
     options = shuffled.take(count).toList();
 
     final target = options[_random.nextInt(options.length)];
@@ -268,7 +268,7 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
     targetColor = target.color;
   }
 
-  void _handleAnswer(_ColourOption selected) {
+  void _handleAnswer(ColourOption selected) {
     totalAnswers++;
 
     if (selected.name == targetColorName) {
@@ -1136,7 +1136,7 @@ class _ColorMatchGamePageState extends State<ColorMatchGamePage>
 
 // Color button widget with animation
 class _ColorButton extends StatefulWidget {
-  final _ColourOption option;
+  final ColourOption option;
   final VoidCallback onTap;
 
   const _ColorButton({
@@ -1223,17 +1223,17 @@ class _ColorButtonState extends State<_ColorButton>
 }
 
 // ---------------- COLOURS ----------------
-const List<_ColourOption> allColours = [
-  _ColourOption('RED', Colors.red),
-  _ColourOption('BLUE', Colors.blue),
-  _ColourOption('GREEN', Colors.green),
-  _ColourOption('YELLOW', Colors.yellow),
-  _ColourOption('ORANGE', Colors.orange),
-  _ColourOption('PURPLE', Colors.purple),
+const List<ColourOption> allColours = [
+  ColourOption('RED', Colors.red),
+  ColourOption('BLUE', Colors.blue),
+  ColourOption('GREEN', Colors.green),
+  ColourOption('YELLOW', Colors.yellow),
+  ColourOption('ORANGE', Colors.orange),
+  ColourOption('PURPLE', Colors.purple),
 ];
 
-class _ColourOption {
+class ColourOption {
   final String name;
   final Color color;
-  const _ColourOption(this.name, this.color);
+  const ColourOption(this.name, this.color);
 }

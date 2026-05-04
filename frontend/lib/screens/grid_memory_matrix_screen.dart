@@ -41,7 +41,7 @@ const List<GridLevelConfig> kGridLevels = [
 ];
 
 class GridMemoryMatrixScreen extends StatefulWidget {
-  const GridMemoryMatrixScreen({Key? key}) : super(key: key);
+  const GridMemoryMatrixScreen({super.key});
 
   @override
   State<GridMemoryMatrixScreen> createState() => _GridMemoryMatrixScreenState();
@@ -668,7 +668,7 @@ class _GridMemoryMatrixScreenState extends State<GridMemoryMatrixScreen> {
 class HandwritingPad extends StatefulWidget {
   final Future<void> Function(Uint8List pngBytes) onSubmit;
 
-  const HandwritingPad({Key? key, required this.onSubmit}) : super(key: key);
+  const HandwritingPad({super.key, required this.onSubmit});
 
   @override
   State<HandwritingPad> createState() => _HandwritingPadState();

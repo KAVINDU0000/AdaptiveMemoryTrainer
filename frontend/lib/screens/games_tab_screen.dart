@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../dyslexia_app/services/language_notifier.dart';
 import '../dyslexia_app/services/app_translations.dart';
 import 'home_screen.dart';
-import '../dyslexia_app/screens/colour coordination_home_screen.dart' as dyslexia_home;
+import '../dyslexia_app/screens/colour_coordination_home_screen.dart' as dyslexia_home;
 import '../colour_identification_app/main.dart' as colour_id;
 import '../motor_coordination/app.dart' as motor_coordination;
 import '../services/assessment_service.dart';

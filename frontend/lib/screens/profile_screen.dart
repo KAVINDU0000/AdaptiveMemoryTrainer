@@ -23,7 +23,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _isLoading = true;
   bool _isEditing = false;
-  Map<String, dynamic> _profileData = {};
+  final Map<String, dynamic> _profileData = {};
   String? _profileImagePath;
 
   final _formKey = GlobalKey<FormState>();

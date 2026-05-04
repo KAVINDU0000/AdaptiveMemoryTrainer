@@ -1,5 +1,6 @@
 // lib/services/bpm_manager.dart
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 
 class BpmSample {
   final DateTime time;
@@ -92,7 +93,7 @@ class BpmManager {
     final first = history.take(baselineSeconds).map((s) => s.bpm).toList();
     final sum = first.fold<int>(0, (a, b) => a + b);
     baselineBpm = sum / first.length;
-    print("🎯 [HR] Baseline BPM computed: $baselineBpm");
+    debugPrint("🎯 [HR] Baseline BPM computed: $baselineBpm");
   }
 
   String getStressLevel() {
