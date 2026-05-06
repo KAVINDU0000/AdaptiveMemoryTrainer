@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 class ApiService {
   // Change this to your backend URL
-  static const String baseUrl = 'http://10.208.107.110:8000';
+  static const String baseUrl = 'http://10.176.180.11:8000';
   // For Android emulator, use: 'http://10.0.2.2:8000'
   
   final Dio _dio = Dio(

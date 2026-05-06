@@ -2,6 +2,34 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'main_platform_home.dart';
 
+const _cream = Color(0xFFFFF8E8);
+const _ink = Color(0xFF263238);
+const _blue = Color(0xFF3B82F6);
+const _green = Color(0xFF22C55E);
+const _purple = Color(0xFF7C3AED);
+const _softRed = Color(0xFFFFE4E6);
+
+const List<_AvatarChoice> _avatars = [
+  _AvatarChoice('fox', 'Fox', '🦊', Color(0xFFFFE8CC)),
+  _AvatarChoice('panda', 'Panda', '🐼', Color(0xFFE8E2FF)),
+  _AvatarChoice('lion', 'Lion', '🦁', Color(0xFFFFF1C7)),
+  _AvatarChoice('koala', 'Koala', '🐨', Color(0xFFDDEBFF)),
+  _AvatarChoice('frog', 'Frog', '🐸', Color(0xFFDDF7E5)),
+  _AvatarChoice('cat', 'Cat', '🐱', Color(0xFFFFE1E8)),
+];
+
+const List<_PictureIcon> _pictureIcons = [
+  _PictureIcon('apple', 'Apple', '🍎', Color(0xFFFFE1E8)),
+  _PictureIcon('dog', 'Dog', '🐶', Color(0xFFFFF1C7)),
+  _PictureIcon('rocket', 'Rocket', '🚀', Color(0xFFDDEBFF)),
+  _PictureIcon('pizza', 'Pizza', '🍕', Color(0xFFFFE8CC)),
+  _PictureIcon('robot', 'Robot', '🤖', Color(0xFFE8E2FF)),
+  _PictureIcon('sun', 'Sun', '☀️', Color(0xFFFFF7B8)),
+  _PictureIcon('star', 'Star', '⭐', Color(0xFFFFEDB5)),
+  _PictureIcon('tree', 'Tree', '🌳', Color(0xFFDDF7E5)),
+  _PictureIcon('car', 'Car', '🚗', Color(0xFFD8F3FF)),
+];
+
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
   @override
@@ -13,12 +41,10 @@ class _SignupScreenState extends State<SignupScreen>
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
   final _userCtrl = TextEditingController();
-  final _passCtrl = TextEditingController();
-  final _confirmCtrl = TextEditingController();
+  final List<_PictureIcon> _passwordIcons = [];
+  _AvatarChoice _avatar = _avatars.first;
   bool _loading = false;
   bool _googleLoading = false;
-  bool _obscurePass = true;
-  bool _obscureConfirm = true;
   String? _errorMsg;
 
   late final AnimationController _fadeCtrl;
@@ -29,7 +55,7 @@ class _SignupScreenState extends State<SignupScreen>
     super.initState();
     _fadeCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 500),
     )..forward();
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
   }
@@ -39,9 +65,18 @@ class _SignupScreenState extends State<SignupScreen>
     _fadeCtrl.dispose();
     _nameCtrl.dispose();
     _userCtrl.dispose();
-    _passCtrl.dispose();
-    _confirmCtrl.dispose();
     super.dispose();
+  }
+
+  String get _picturePassword =>
+      'Pic1${_passwordIcons.map((icon) => icon.id).join()}!';
+
+  int get _stepsDone {
+    var count = 0;
+    if (_nameCtrl.text.trim().isNotEmpty) count++;
+    if (_userCtrl.text.trim().isNotEmpty) count++;
+    if (_passwordIcons.length == 3) count++;
+    return count;
   }
 
   void _goHome() {
@@ -52,84 +87,92 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  void _say(String text) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(text, style: const TextStyle(fontSize: 16)),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: _blue,
+        ),
+      );
+  }
+
+  void _toggleIcon(_PictureIcon icon) {
+    setState(() {
+      _errorMsg = null;
+      if (_passwordIcons.contains(icon)) {
+        _passwordIcons.remove(icon);
+      } else if (_passwordIcons.length < 3) {
+        _passwordIcons.add(icon);
+      }
+    });
+  }
+
   Future<void> _signup() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() { _loading = true; _errorMsg = null; });
+    if (_passwordIcons.length != 3) {
+      setState(() => _errorMsg = 'Oops! Pick 3 pictures for your password.');
+      return;
+    }
+
+    setState(() {
+      _loading = true;
+      _errorMsg = null;
+    });
+    final displayName = '${_avatar.emoji} ${_nameCtrl.text.trim()}';
     final user = await AuthService.signup(
-      _userCtrl.text,
-      _passCtrl.text,
-      _nameCtrl.text,
+      _userCtrl.text.trim(),
+      _picturePassword,
+      displayName,
     );
     if (!mounted) return;
     setState(() => _loading = false);
     if (user != null) {
       _goHome();
     } else {
-      setState(() => _errorMsg = 'Signup failed. Username may already be taken.');
+      setState(() => _errorMsg = 'Oops! That username may already be taken.');
     }
   }
 
   Future<void> _signupWithGoogle() async {
-    setState(() { _googleLoading = true; _errorMsg = null; });
+    setState(() {
+      _googleLoading = true;
+      _errorMsg = null;
+    });
     final user = await AuthService.signInWithGoogle();
     if (!mounted) return;
     setState(() => _googleLoading = false);
     if (user != null) {
       _goHome();
     } else {
-      setState(() => _errorMsg = 'Google sign-in failed. Please try again.');
+      setState(() => _errorMsg = 'Oops! Google sign-in did not work.');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF1E1B4B), Color(0xFF3B1FA0), Color(0xFF7C5CE6)],
-            stops: [0.0, 0.45, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: FadeTransition(
-            opacity: _fadeAnim,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Back button
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: const Icon(Icons.arrow_back_rounded,
-                            color: Colors.white, size: 20),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  _buildHeader(),
-                  const SizedBox(height: 32),
-                  _buildCard(),
-                  const SizedBox(height: 24),
-                  _buildLoginRow(),
-                  const SizedBox(height: 16),
-                ],
-              ),
+      backgroundColor: _cream,
+      body: SafeArea(
+        child: FadeTransition(
+          opacity: _fadeAnim,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildTopBar(),
+                const SizedBox(height: 16),
+                _buildHeader(),
+                const SizedBox(height: 18),
+                _ProgressCaterpillar(done: _stepsDone, total: 3),
+                const SizedBox(height: 18),
+                _buildCard(),
+                const SizedBox(height: 18),
+                _buildLoginRow(),
+              ],
             ),
           ),
         ),
@@ -137,40 +180,44 @@ class _SignupScreenState extends State<SignupScreen>
     );
   }
 
+  Widget _buildTopBar() {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: IconButton.filled(
+        onPressed: () => Navigator.pop(context),
+        icon: const Icon(Icons.arrow_back_rounded),
+        style: IconButton.styleFrom(
+          backgroundColor: _blue,
+          foregroundColor: Colors.white,
+          fixedSize: const Size(48, 48),
+        ),
+      ),
+    );
+  }
+
   Widget _buildHeader() {
-    return Column(
+    return Row(
       children: [
         Container(
-          width: 72,
-          height: 72,
+          width: 74,
+          height: 74,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.15),
-            border:
-                Border.all(color: Colors.white.withValues(alpha: 0.4), width: 2),
+            color: const Color(0xFFDDF7E5),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: _green, width: 3),
           ),
-          child: const Center(
-            child: Text('✨', style: TextStyle(fontSize: 32)),
-          ),
+          child: const Center(child: Text('🌟', style: TextStyle(fontSize: 34))),
         ),
-        const SizedBox(height: 14),
-        const Text(
-          'Create Account',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.3,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Join and start your learning journey',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.75),
-            fontSize: 14,
+        const SizedBox(width: 14),
+        const Expanded(
+          child: Text(
+            'Make your profile',
+            style: TextStyle(
+              color: _ink,
+              fontSize: 29,
+              fontWeight: FontWeight.w900,
+              height: 1.25,
+            ),
           ),
         ),
       ],
@@ -180,239 +227,118 @@ class _SignupScreenState extends State<SignupScreen>
   Widget _buildCard() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 30,
-            offset: const Offset(0, 12),
-          ),
-        ],
+        color: const Color(0xFFF8FBFF),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFD7DCE8), width: 2),
       ),
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(20),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Error banner
             if (_errorMsg != null) ...[
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFEF2F2),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFFCA5A5)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.error_outline_rounded,
-                        color: Color(0xFFDC2626), size: 20),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        _errorMsg!,
-                        style: const TextStyle(
-                          color: Color(0xFFB91C1C),
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
+              _OopsBanner(message: _errorMsg!),
+              const SizedBox(height: 16),
             ],
-
-            // Display Name
-            const _FieldLabel(label: 'Display Name'),
+            _AudioLabel(
+              icon: Icons.face_rounded,
+              label: 'Pick your avatar',
+              onListen: () => _say('Pick the character you like best.'),
+            ),
+            const SizedBox(height: 10),
+            _AvatarGrid(
+              selected: _avatar,
+              onChanged: (avatar) => setState(() => _avatar = avatar),
+            ),
+            const SizedBox(height: 20),
+            _AudioLabel(
+              icon: Icons.badge_rounded,
+              label: 'Your name',
+              onListen: () => _say('Type your name here.'),
+            ),
             const SizedBox(height: 8),
             TextFormField(
               controller: _nameCtrl,
+              onChanged: (_) => setState(() {}),
               textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.words,
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, height: 1.5),
               validator: (v) => AuthService.validateDisplayName(v ?? ''),
-              decoration: _inputDecoration(
-                hint: 'Your full name',
-                icon: Icons.badge_outlined,
-              ),
+              decoration: _inputDecoration('Type your name'),
             ),
             const SizedBox(height: 18),
-
-            // Username
-            const _FieldLabel(label: 'Username'),
+            _AudioLabel(
+              icon: Icons.person_rounded,
+              label: 'Login name',
+              onListen: () => _say('Choose a short username for logging in.'),
+            ),
             const SizedBox(height: 8),
             TextFormField(
               controller: _userCtrl,
-              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() {}),
+              textInputAction: TextInputAction.done,
               autocorrect: false,
               enableSuggestions: false,
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, height: 1.5),
               validator: (v) => AuthService.validateUsername(v ?? ''),
-              decoration: _inputDecoration(
-                hint: 'e.g. john_doe',
-                icon: Icons.person_outline_rounded,
-              ),
+              decoration: _inputDecoration('Example: nimal123'),
             ),
-            const SizedBox(height: 18),
-
-            // Password
-            const _FieldLabel(label: 'Password'),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _passCtrl,
-              obscureText: _obscurePass,
-              textInputAction: TextInputAction.next,
-              validator: (v) => AuthService.validatePassword(v ?? ''),
-              decoration: _inputDecoration(
-                hint: 'Min 8 chars, uppercase & number',
-                icon: Icons.lock_outline_rounded,
-              ).copyWith(
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscurePass
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    color: const Color(0xFF94A3B8),
-                  ),
-                  onPressed: () =>
-                      setState(() => _obscurePass = !_obscurePass),
-                ),
-              ),
+            const SizedBox(height: 20),
+            _AudioLabel(
+              icon: Icons.grid_view_rounded,
+              label: 'Picture password',
+              onListen: () => _say('Pick three secret pictures. Remember the order.'),
             ),
             const SizedBox(height: 10),
-            // Password strength bar
-            _PasswordStrengthBar(password: _passCtrl.text),
-            const SizedBox(height: 18),
-
-            // Confirm Password
-            const _FieldLabel(label: 'Confirm Password'),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _confirmCtrl,
-              obscureText: _obscureConfirm,
-              textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) => _signup(),
-              validator: (v) {
-                if (v == null || v.isEmpty) return 'Please confirm your password';
-                if (v != _passCtrl.text) return 'Passwords do not match';
-                return null;
-              },
-              decoration: _inputDecoration(
-                hint: 'Re-enter your password',
-                icon: Icons.lock_outline_rounded,
-              ).copyWith(
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscureConfirm
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    color: const Color(0xFF94A3B8),
-                  ),
-                  onPressed: () =>
-                      setState(() => _obscureConfirm = !_obscureConfirm),
-                ),
-              ),
+            _SelectedPasswordRow(selected: _passwordIcons),
+            const SizedBox(height: 12),
+            _PicturePasswordGrid(
+              selected: _passwordIcons,
+              onTap: _toggleIcon,
             ),
-            const SizedBox(height: 28),
-
-            // Create Account button
+            const SizedBox(height: 24),
             SizedBox(
-              height: 54,
-              child: ElevatedButton(
+              height: 60,
+              child: ElevatedButton.icon(
                 onPressed: _loading ? null : _signup,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF5C35D4),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  disabledBackgroundColor:
-                      const Color(0xFF5C35D4).withValues(alpha: 0.5),
-                ),
-                child: _loading
+                icon: _loading
                     ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2.5,
-                        ),
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
                       )
-                    : const Text(
-                        'Create Account',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
+                    : const Icon(Icons.check_circle_rounded, size: 28),
+                label: Text(
+                  _loading ? 'Making...' : 'Create',
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _green,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                ),
               ),
             ),
-            const SizedBox(height: 20),
-
-            // Divider
-            Row(
-              children: [
-                Expanded(
-                    child:
-                        Divider(color: Colors.grey.withValues(alpha: 0.3))),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    'or sign up with',
-                    style: TextStyle(
-                      color: Colors.grey.withValues(alpha: 0.7),
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-                Expanded(
-                    child:
-                        Divider(color: Colors.grey.withValues(alpha: 0.3))),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Google Sign-Up button
+            const SizedBox(height: 14),
             SizedBox(
-              height: 54,
-              child: OutlinedButton(
+              height: 56,
+              child: OutlinedButton.icon(
                 onPressed: _googleLoading ? null : _signupWithGoogle,
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(
-                      color: Color(0xFFE2E8F0), width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  backgroundColor: Colors.white,
-                ),
-                child: _googleLoading
+                icon: _googleLoading
                     ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          color: Color(0xFF5C35D4),
-                          strokeWidth: 2.5,
-                        ),
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(color: _purple, strokeWidth: 2.5),
                       )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _GoogleIcon(),
-                          const SizedBox(width: 12),
-                          const Text(
-                            'Sign up with Google',
-                            style: TextStyle(
-                              color: Color(0xFF1E293B),
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
+                    : const Icon(Icons.qr_code_2_rounded, color: _purple, size: 25),
+                label: const Text('Parent / Google Setup'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _ink,
+                  textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                  side: const BorderSide(color: _purple, width: 2),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                ),
               ),
             ),
           ],
@@ -422,175 +348,297 @@ class _SignupScreenState extends State<SignupScreen>
   }
 
   Widget _buildLoginRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(
-          'Already have an account?',
-          style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.8), fontSize: 14),
+        const Text(
+          'Already made one?',
+          style: TextStyle(color: _ink, fontSize: 17, fontWeight: FontWeight.w700),
         ),
-        TextButton(
+        TextButton.icon(
           onPressed: () => Navigator.pop(context),
-          child: const Text(
-            'Sign In',
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
+          icon: const Icon(Icons.login_rounded, color: _purple),
+          label: const Text(
+            'Login',
+            style: TextStyle(color: _purple, fontWeight: FontWeight.w900, fontSize: 17),
           ),
         ),
       ],
     );
   }
 
-  InputDecoration _inputDecoration(
-      {required String hint, required IconData icon}) {
+  InputDecoration _inputDecoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-      prefixIcon: Icon(icon, color: const Color(0xFF94A3B8), size: 20),
+      hintStyle: const TextStyle(color: Color(0xFF6B7280), fontSize: 17),
       filled: true,
-      fillColor: const Color(0xFFF8FAFC),
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      fillColor: const Color(0xFFFFFCF2),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(20),
+        borderSide: const BorderSide(color: Color(0xFFB8C2D6), width: 2),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(20),
+        borderSide: const BorderSide(color: Color(0xFFB8C2D6), width: 2),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF5C35D4), width: 2),
+        borderRadius: BorderRadius.circular(20),
+        borderSide: const BorderSide(color: _blue, width: 4),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFDC2626)),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFDC2626), width: 2),
+        borderRadius: BorderRadius.circular(20),
+        borderSide: const BorderSide(color: Color(0xFFE11D48), width: 3),
       ),
     );
   }
 }
 
-// ── Password strength bar ─────────────────────────────────────────────────────
+class _AvatarChoice {
+  const _AvatarChoice(this.id, this.name, this.emoji, this.color);
+  final String id;
+  final String name;
+  final String emoji;
+  final Color color;
+}
 
-class _PasswordStrengthBar extends StatelessWidget {
-  const _PasswordStrengthBar({required this.password});
-  final String password;
+class _PictureIcon {
+  const _PictureIcon(this.id, this.name, this.emoji, this.color);
+  final String id;
+  final String name;
+  final String emoji;
+  final Color color;
+}
 
-  int _strength() {
-    if (password.isEmpty) return 0;
-    int score = 0;
-    if (password.length >= 8) score++;
-    if (RegExp(r'[A-Z]').hasMatch(password)) score++;
-    if (RegExp(r'[0-9]').hasMatch(password)) score++;
-    if (RegExp(r'[!@#\$%^&*(),.?":{}|<>]').hasMatch(password)) score++;
-    return score;
-  }
+class _AudioLabel extends StatelessWidget {
+  const _AudioLabel({required this.icon, required this.label, required this.onListen});
+  final IconData icon;
+  final String label;
+  final VoidCallback onListen;
 
   @override
   Widget build(BuildContext context) {
-    final s = _strength();
-    final labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
-    final colors = [
-      Colors.transparent,
-      const Color(0xFFEF4444),
-      const Color(0xFFF97316),
-      const Color(0xFFEAB308),
-      const Color(0xFF22C55E),
-    ];
     return Row(
       children: [
-        ...List.generate(4, (i) {
-          return Expanded(
-            child: Container(
-              margin: const EdgeInsets.only(right: 4),
-              height: 4,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(2),
-                color: i < s ? colors[s] : const Color(0xFFE2E8F0),
-              ),
-            ),
-          );
-        }),
+        Icon(icon, color: _blue, size: 28),
         const SizedBox(width: 8),
-        Text(
-          s > 0 ? labels[s] : '',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: s > 0 ? colors[s] : Colors.transparent,
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: _ink,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              height: 1.5,
+            ),
           ),
+        ),
+        IconButton.filled(
+          onPressed: onListen,
+          icon: const Icon(Icons.volume_up_rounded),
+          style: IconButton.styleFrom(backgroundColor: _blue, foregroundColor: Colors.white),
+          tooltip: 'Listen',
         ),
       ],
     );
   }
 }
 
-// ── Shared helper widgets ─────────────────────────────────────────────────────
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel({required this.label});
-  final String label;
+class _ProgressCaterpillar extends StatelessWidget {
+  const _ProgressCaterpillar({required this.done, required this.total});
+  final int done;
+  final int total;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      label,
-      style: const TextStyle(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        color: Color(0xFF334155),
+    return Row(
+      children: List.generate(total, (index) {
+        final active = index < done;
+        return Expanded(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            height: 20,
+            decoration: BoxDecoration(
+              color: active ? _green : const Color(0xFFD7DCE8),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: index == 0
+                ? const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 6),
+                      child: Text('🙂', style: TextStyle(fontSize: 14)),
+                    ),
+                  )
+                : null,
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _AvatarGrid extends StatelessWidget {
+  const _AvatarGrid({required this.selected, required this.onChanged});
+  final _AvatarChoice selected;
+  final ValueChanged<_AvatarChoice> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: _avatars.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 1.18,
+      ),
+      itemBuilder: (context, index) {
+        final avatar = _avatars[index];
+        final isSelected = avatar.id == selected.id;
+        return InkWell(
+          onTap: () => onChanged(avatar),
+          borderRadius: BorderRadius.circular(20),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            decoration: BoxDecoration(
+              color: avatar.color,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: isSelected ? _green : Colors.white, width: isSelected ? 4 : 2),
+            ),
+            child: Center(child: Text(avatar.emoji, style: const TextStyle(fontSize: 32))),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SelectedPasswordRow extends StatelessWidget {
+  const _SelectedPasswordRow({required this.selected});
+  final List<_PictureIcon> selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: List.generate(3, (index) {
+        final hasIcon = index < selected.length;
+        return Expanded(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            height: 58,
+            decoration: BoxDecoration(
+              color: hasIcon ? selected[index].color : const Color(0xFFEFF6FF),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: hasIcon ? _green : const Color(0xFFB8C2D6), width: 3),
+            ),
+            child: Center(
+              child: Text(
+                hasIcon ? selected[index].emoji : '${index + 1}',
+                style: TextStyle(
+                  fontSize: hasIcon ? 28 : 20,
+                  fontWeight: FontWeight.w900,
+                  color: hasIcon ? _ink : const Color(0xFF64748B),
+                ),
+              ),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _PicturePasswordGrid extends StatelessWidget {
+  const _PicturePasswordGrid({required this.selected, required this.onTap});
+  final List<_PictureIcon> selected;
+  final ValueChanged<_PictureIcon> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: _pictureIcons.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+        childAspectRatio: 1.05,
+      ),
+      itemBuilder: (context, index) {
+        final item = _pictureIcons[index];
+        final selectedIndex = selected.indexOf(item);
+        final isSelected = selectedIndex >= 0;
+        return InkWell(
+          onTap: () => onTap(item),
+          borderRadius: BorderRadius.circular(20),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            decoration: BoxDecoration(
+              color: item.color,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: isSelected ? _green : Colors.white, width: isSelected ? 4 : 2),
+            ),
+            child: Stack(
+              children: [
+                Center(child: Text(item.emoji, style: const TextStyle(fontSize: 32))),
+                if (isSelected)
+                  Positioned(
+                    right: 7,
+                    top: 7,
+                    child: CircleAvatar(
+                      radius: 13,
+                      backgroundColor: _green,
+                      child: Text(
+                        '${selectedIndex + 1}',
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _OopsBanner extends StatelessWidget {
+  const _OopsBanner({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: _softRed,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFFB7185), width: 2),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.sentiment_dissatisfied_rounded, color: Color(0xFFE11D48), size: 28),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: _ink,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
-}
-
-class _GoogleIcon extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 22,
-      height: 22,
-      child: CustomPaint(painter: _GoogleLogoPainter()),
-    );
-  }
-}
-
-class _GoogleLogoPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width / 2, size.height / 2);
-    final r = size.width / 2;
-    final colors = [
-      const Color(0xFF4285F4),
-      const Color(0xFF34A853),
-      const Color(0xFFFBBC05),
-      const Color(0xFFEA4335),
-    ];
-    double start = -0.4;
-    for (int i = 0; i < 4; i++) {
-      canvas.drawArc(
-        Rect.fromCircle(center: c, radius: r),
-        start,
-        1.6,
-        false,
-        Paint()
-          ..color = colors[i]
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = size.width * 0.28,
-      );
-      start += 1.6;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
